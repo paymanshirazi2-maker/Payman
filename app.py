@@ -362,6 +362,63 @@ async function loadOrders(){
 </script></html>
 """
 
+
+@app.get("/platform")
+def platform_directory():
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "sites_catalog.json"), encoding="utf-8") as catalog_file:
+            sites = json.load(catalog_file).get("sites", [])
+    except (OSError, ValueError):
+        return jsonify(error="فهرست سایت‌ها در دسترس نیست."), 503
+    return render_template_string(PLATFORM_PAGE, sites=sites, total=len(sites))
+
+
+@app.get("/sites/<slug>")
+def platform_site(slug):
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "sites_catalog.json"), encoding="utf-8") as catalog_file:
+            sites = json.load(catalog_file).get("sites", [])
+    except (OSError, ValueError):
+        return jsonify(error="فهرست سایت‌ها در دسترس نیست."), 503
+    site = next((item for item in sites if item.get("slug") == slug), None)
+    if not site:
+        return jsonify(error="این سایت در فهرست وجود ندارد."), 404
+    return render_template_string(SITE_PAGE, site=site)
+
+
+PLATFORM_PAGE = r"""
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payman | پلتفرم چندسایته</title>
+<style>
+body{font-family:Tahoma,Arial;background:#f3f5f8;color:#172033;margin:0;padding:22px}
+main{max-width:1100px;margin:auto}header,.site{background:#fff;border:1px solid #e0e5ec;border-radius:12px;padding:18px}
+header{margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.site a{color:#1457a6;text-decoration:none;font-weight:bold}.meta{color:#657184;font-size:13px}
+</style><main><header><h1>Payman</h1><h2>پلتفرم مرکزی کسب‌وکارهای آنلاین</h2>
+<p>فهرست ایده‌ها و برندهای قابل راه‌اندازی: {{total}} سایت در یک زیرساخت مشترک.</p>
+<p class="meta">پرداخت فقط برای خدماتی فعال می‌شود که آماده ارائه و دارای شرایط تحویل مشخص باشند.</p></header>
+<div class="grid">{% for site in sites %}<section class="site">
+<div class="meta">#{{site.id}} · {{site.category}}</div><h3><a href="/sites/{{site.slug}}">{{site.name}}</a></h3>
+<p>{{site.description}}</p><div class="meta">مرحله: در برنامه راه‌اندازی</div>
+</section>{% endfor %}</div></main></html>
+"""
+
+
+SITE_PAGE = r"""
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{site.name}} | Payman</title>
+<style>body{font-family:Tahoma,Arial;background:#f3f5f8;padding:24px;color:#172033}
+main{max-width:650px;margin:8vh auto;background:white;padding:26px;border-radius:14px}
+a{color:#1457a6}small{color:#657184}</style><main>
+<p><a href="/platform">بازگشت به فهرست Payman</a></p><h1>{{site.name}}</h1>
+<p>{{site.description}}</p><p>این برند در فهرست راه‌اندازی Payman ثبت شده است.</p>
+<p><strong>وضعیت: هنوز آماده فروش و دریافت وجه نیست.</strong></p>
+<small>تا زمان آماده‌شدن خدمت، تیم اجرا و شرایط تحویل، پرداختی دریافت نمی‌شود.</small>
+</main></html>
+"""
+
 init_db()
 
 if __name__ == "__main__":
