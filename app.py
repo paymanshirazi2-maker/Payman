@@ -8,6 +8,7 @@ import smtplib
 import ssl
 import sqlite3
 from email.message import EmailMessage
+import psycopg
 from psycopg import connect as pg_connect
 from psycopg.rows import dict_row
 import time
@@ -283,7 +284,7 @@ def submit_payment(order_id):
             UPDATE orders SET status='paid', tx_hash=?, sender=?, updated_at=?
             WHERE id=? AND status='pending_payment'
             """, (tx_hash.lower(), result["sender"], stamp, order_id))
-        except sqlite3.IntegrityError:
+        except (sqlite3.IntegrityError, psycopg.IntegrityError):
             return jsonify(error="این تراکنش قبلاً ثبت شده است."), 409
         updated = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
     if not updated or updated["status"] != "paid":
