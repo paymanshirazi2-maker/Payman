@@ -155,9 +155,11 @@ def catalog():
 def create_order():
     if not valid_address(RECEIVING_ADDRESS):
         return jsonify(error="آدرس دریافت وجه در تنظیمات سرور ثبت نشده است."), 503
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="بدنه درخواست معتبر نیست."), 400
     code = data.get("product_code")
-    if code not in PRODUCTS:
+    if not isinstance(code, str) or code not in PRODUCTS:
         return jsonify(error="خدمت انتخاب‌شده معتبر نیست."), 400
     product = PRODUCTS[code]
     order_id = uuid.uuid4().hex
@@ -183,7 +185,9 @@ def create_order():
 
 @app.post("/api/orders/<order_id>/payment")
 def submit_payment(order_id):
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="بدنه درخواست معتبر نیست."), 400
     token = request.headers.get("X-Order-Token", "")
     tx_hash = data.get("tx_hash", "")
     if not valid_tx_hash(tx_hash):
@@ -243,7 +247,9 @@ def admin_orders():
 def admin_update_order(order_id):
     if not admin_required():
         return jsonify(error="دسترسی غیرمجاز است."), 401
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="بدنه درخواست معتبر نیست."), 400
     allowed_status = {"pending_payment", "paid", "processing", "completed", "cancelled"}
     status = data.get("status")
     assigned = data.get("assigned_to", "")
@@ -258,8 +264,16 @@ def admin_update_order(order_id):
         row = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
         if not row:
             return jsonify(error="سفارش پیدا نشد."), 404
-        if row["status"] == "pending_payment" and status in {"paid", "processing", "completed"}:
-            return jsonify(error="تا قبل از تأیید خودکار پرداخت، سفارش قابل اجرا نیست."), 409
+        current = row["status"]
+        transitions = {
+            "pending_payment": {"cancelled"},
+            "paid": {"processing", "cancelled"},
+            "processing": {"completed", "cancelled"},
+            "completed": set(),
+            "cancelled": set(),
+        }
+        if status != current and status not in transitions.get(current, set()):
+            return jsonify(error="تغییر وضعیت درخواستی مجاز نیست."), 409
         conn.execute("""
         UPDATE orders SET status=?, assigned_to=?, delivery_result=?, updated_at=? WHERE id=?
         """, (status, assigned.strip(), result.strip(), now(), order_id))
