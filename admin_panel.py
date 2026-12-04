@@ -3,57 +3,57 @@ from flask import Blueprint, render_template_string
 admin_panel_bp = Blueprint("admin_panel", __name__)
 
 PAGE = r"""
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مرکز مدیریت Payman</title>
+<title>Payman Admin Dashboard</title>
 <style>
-*{box-sizing:border-box}body{font-family:Tahoma,Arial;background:#f3f5f8;color:#182230;margin:0;padding:20px}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;background:#f3f5f8;color:#182230;margin:0;padding:20px}
 main{max-width:1100px;margin:auto}section{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:16px;margin:12px 0}
 input,button{font:inherit;padding:11px;border:1px solid #cbd4df;border-radius:8px}input{width:min(100%,520px)}button{cursor:pointer;background:#17345c;color:white}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.item{border-top:1px solid #e5e9ef;padding:12px 0;overflow-wrap:anywhere}
 small{color:#687588}.muted{color:#687588}
-</style><main><h1>مرکز مدیریت Payman</h1>
-<section><p>کلید مدیریت را وارد کنید؛ در این صفحه ذخیره دائمی نمی‌شود.</p>
-<input id="secret" type="password" autocomplete="off" placeholder="کلید مدیریت">
-<button id="connect">اتصال امن</button><p id="status" class="muted"></p></section>
-<nav><button data-tab="orders">سفارش‌ها</button><button data-tab="leads">درخواست عامل‌های هوش مصنوعی</button></nav>
-<section><h2 id="heading">سفارش‌ها</h2><div id="list"></div></section>
+</style><main><h1>Payman Admin Dashboard</h1>
+<section><p>Enter your admin key. It is not stored by this page.</p>
+<input id="secret" type="password" autocomplete="off" placeholder="Admin key">
+<button id="connect">Connect securely</button><p id="status" class="muted"></p></section>
+<nav><button data-tab="orders">Orders</button><button data-tab="leads">AI Agent Requests</button></nav>
+<section><h2 id="heading">Orders</h2><div id="list"></div></section>
 <script>
 let adminKey="",active="orders";
 const statusEl=document.getElementById("status"),list=document.getElementById("list");
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 async function load(tab=active){
- active=tab;document.getElementById("heading").textContent=tab==="orders"?"سفارش‌ها":"درخواست‌های عامل هوش مصنوعی";
- list.replaceChildren(el("p","در حال دریافت اطلاعات...","muted"));
+ active=tab;document.getElementById("heading").textContent=tab==="orders"?"Orders":"درخواست‌های عامل هوش مصنوعی";
+ list.replaceChildren(el("p","Loading data...","muted"));
  try{
   const path=tab==="orders"?"/admin/api/orders":"/admin/api/agent-requests";
   const r=await fetch(path,{headers:{"X-Admin-Key":adminKey}});
-  const data=await r.json();if(!r.ok)throw Error(data.error||"دسترسی رد شد");
+  const data=await r.json();if(!r.ok)throw Error(data.error||"Access denied");
   list.replaceChildren();
-  if(!data.length){list.append(el("p","هنوز موردی ثبت نشده است."));return}
+  if(!data.length){list.append(el("p","No records found."));return}
   data.forEach(x=>{
    const card=el("article",undefined,"item");
    if(tab==="orders"){
     card.append(el("strong",x.product_name+" | "+x.status));
-    card.append(el("p","شناسه: "+x.id));
-    card.append(el("p","مبلغ: "+x.amount_wei+" wei"));
-    card.append(el("p","هش تراکنش: "+(x.tx_hash||"ثبت نشده")));
-    card.append(el("p","مسئول: "+(x.assigned_to||"تعیین نشده")));
-    card.append(el("p","گزارش: "+(x.delivery_result||"ندارد")));
+    card.append(el("p","ID: "+x.id));
+    card.append(el("p","Amount: "+x.amount_wei+" wei"));
+    card.append(el("p","Transaction hash: "+(x.tx_hash||"Not provided")));
+    card.append(el("p","Assigned to: "+(x.assigned_to||"Unassigned")));
+    card.append(el("p","Delivery report: "+(x.delivery_result||"None")));
    }else{
     card.append(el("strong",x.agent_id+" | "+x.status));
-    card.append(el("p","نام: "+x.name+" | ایمیل: "+x.email));
-    card.append(el("p","کد پیگیری: "+x.id));
-    card.append(el("p","شرح درخواست: "+x.brief));
+    card.append(el("p","Name: "+x.name+" | Email: "+x.email));
+    card.append(el("p","Tracking ID: "+x.id));
+    card.append(el("p","Request details: "+x.brief));
    }
-   card.append(el("small","ثبت: "+x.created_at));list.append(card);
+   card.append(el("small","Created: "+x.created_at));list.append(card);
   });
-  statusEl.textContent="اتصال برقرار است؛ "+data.length+" مورد دریافت شد.";
- }catch(e){list.replaceChildren(el("p",e.message));statusEl.textContent="خطا در دریافت اطلاعات."}
+  statusEl.textContent="Connected; "+data.length+" records loaded.";
+ }catch(e){list.replaceChildren(el("p",e.message));statusEl.textContent="Failed to load data."}
 }
 document.getElementById("connect").onclick=async()=>{
  adminKey=document.getElementById("secret").value.trim();
- if(!adminKey){statusEl.textContent="کلید مدیریت را وارد کنید.";return}
+ if(!adminKey){statusEl.textContent="Admin key را وارد کنید.";return}
  await load("orders");
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(adminKey)load(b.dataset.tab)});
