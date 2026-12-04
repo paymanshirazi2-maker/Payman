@@ -4,7 +4,12 @@ import logging
 import os
 import re
 import secrets
+import smtplib
+import ssl
 import sqlite3
+from email.message import EmailMessage
+from psycopg import connect as pg_connect
+from psycopg.rows import dict_row
 import time
 import uuid
 from datetime import datetime, timezone
@@ -16,6 +21,14 @@ from flask import Flask, jsonify, request, render_template_string
 
 APP_NAME = "Payman"
 DB_PATH = os.getenv("DATABASE_PATH", "payman.sqlite3")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+REQUIRE_PERSISTENT_DB = os.getenv("REQUIRE_PERSISTENT_DB", "false").lower() == "true"
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER = os.getenv("SMTP_USER", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+EMAIL_TO = os.getenv("EMAIL_TO", "").strip()
+EMAIL_FROM = os.getenv("EMAIL_FROM", "").strip() or SMTP_USER
 RPC_URL = os.getenv("ETH_RPC_URL", "").strip()
 RECEIVING_ADDRESS = os.getenv("RECEIVING_ADDRESS", "").strip()
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
@@ -39,7 +52,23 @@ log = logging.getLogger(APP_NAME)
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+class PostgresCompat:
+    def __init__(self, connection):
+        self.connection = connection
+    def __enter__(self):
+        self.connection.__enter__()
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        return self.connection.__exit__(exc_type, exc, tb)
+    def execute(self, sql, params=()):
+        return self.connection.execute(sql.replace("?", "%s"), params)
+
 def db():
+    if DATABASE_URL:
+        url = DATABASE_URL
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url[len("postgres://"):]
+        return PostgresCompat(pg_connect(url, row_factory=dict_row, connect_timeout=10))
     conn = sqlite3.connect(DB_PATH, timeout=20)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
@@ -48,7 +77,8 @@ def db():
 
 def init_db():
     with db() as conn:
-        conn.execute("PRAGMA journal_mode=WAL")
+        if not DATABASE_URL:
+            conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("""
         CREATE TABLE IF NOT EXISTS orders (
             id TEXT PRIMARY KEY,
@@ -117,6 +147,28 @@ def verify_payment(tx_hash, expected_wei, expected_to):
         return {"state": "confirming", "confirmations": confirmations}
     return {"state": "confirmed", "sender": tx.get("from", "")}
 
+def send_admin_email(subject, body):
+    if not (SMTP_USER and SMTP_PASSWORD and EMAIL_TO):
+        log.warning("Order email notification skipped: SMTP settings are incomplete.")
+        return "not_configured"
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = EMAIL_FROM
+    message["To"] = EMAIL_TO
+    message.set_content(body)
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
+            server.ehlo()
+            server.starttls(context=ssl.create_default_context())
+            server.ehlo()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(message)
+        return "sent"
+    except Exception as exc:
+        log.warning("Order email notification failed: %s", type(exc).__name__)
+        return "failed"
+
+
 def admin_required():
     supplied = request.headers.get("X-Admin-Key", "")
     return bool(ADMIN_KEY) and hmac.compare_digest(supplied, ADMIN_KEY)
@@ -142,6 +194,8 @@ def health():
         "network": "Ethereum Mainnet" if CHAIN_ID == 1 else f"Chain {CHAIN_ID}",
         "payment_verification_configured": bool(RPC_URL and valid_address(RECEIVING_ADDRESS)),
         "admin_configured": bool(ADMIN_KEY),
+        "email_notifications_configured": bool(SMTP_USER and SMTP_PASSWORD and EMAIL_TO),
+        "persistent_storage_configured": bool(DATABASE_URL),
     })
 
 @app.get("/api/catalog")
@@ -153,8 +207,8 @@ def catalog():
 
 @app.post("/api/orders")
 def create_order():
-    if not valid_address(RECEIVING_ADDRESS):
-        return jsonify(error="آدرس دریافت وجه در تنظیمات سرور ثبت نشده است."), 503
+    if REQUIRE_PERSISTENT_DB and not DATABASE_URL:
+        return jsonify(error="ثبت سفارش تا زمان فعال‌سازی پایگاه داده دائمی موقتاً غیرفعال است."), 503
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify(error="بدنه درخواست معتبر نیست."), 400
@@ -173,6 +227,10 @@ def create_order():
         VALUES (?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?)
         """, (order_id, customer_token, code, product["name"],
               eth_to_wei(product["eth"]), RECEIVING_ADDRESS, stamp, stamp))
+    email_status = send_admin_email(
+        f"سفارش جدید Payman: {order_id}",
+        f"سفارش جدید ثبت شد.\nشناسه: {order_id}\nخدمت: {product['name']}\nمبلغ: {product['eth']} ETH\nآدرس دریافت: {RECEIVING_ADDRESS}\nوضعیت: pending_payment"
+    )
     return jsonify({
         "order_id": order_id,
         "customer_token": customer_token,
@@ -180,6 +238,7 @@ def create_order():
         "amount_eth": product["eth"],
         "receiving_address": RECEIVING_ADDRESS,
         "status": "pending_payment",
+        "email_notification": email_status,
         "message": "مبلغ دقیق را به آدرس نمایش‌داده‌شده ارسال کنید؛ سپس هش تراکنش را ثبت کنید."
     }), 201
 
@@ -229,6 +288,10 @@ def submit_payment(order_id):
         updated = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
     if not updated or updated["status"] != "paid":
         return jsonify(error="وضعیت سفارش تغییر کرده است؛ صفحه را تازه‌سازی کنید."), 409
+    send_admin_email(
+        f"پرداخت تأیید شد: {order_id}",
+        f"پرداخت سفارش با موفقیت در شبکه اتریوم تأیید شد.\nشناسه سفارش: {order_id}\nهش تراکنش: {tx_hash}\nوضعیت: paid"
+    )
     return jsonify(message="پرداخت با موفقیت روی شبکه تأیید شد.", status="paid"), 200
 
 @app.get("/admin")
