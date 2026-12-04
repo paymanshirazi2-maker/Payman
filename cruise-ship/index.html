@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Cruise Ship prize draw project information."><title>Cruise Ship Experience</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#071d2b,#0b2637 48%,#07131d);color:#f5f7f8;font:16px/1.65 Arial,sans-serif}
+main{width:min(920px,92%);margin:auto;padding:42px 0}.hero{text-align:center;padding:24px 0 34px}.eyebrow{letter-spacing:.25em;color:#8fd7e8;font-size:12px}.ship{font-size:48px;margin:12px}h1{font:700 clamp(42px,8vw,76px)/1 Georgia,serif;color:#f3d48c;margin:12px 0}.lead{max-width:680px;margin:auto;color:#d0e1e8}
+.card{border:1px solid #47758a;border-radius:20px;padding:clamp(22px,5vw,42px);background:linear-gradient(145deg,#123348f2,#0b1c29f5);box-shadow:0 24px 80px #0008}
+.prize{text-align:center;padding:12px 10px 24px}.prize small{color:#8fd7e8;letter-spacing:.2em}.winners{font:700 clamp(46px,9vw,76px)/1.1 Georgia,serif;color:#f3d48c;margin:12px 0}.pill{display:inline-block;border:1px solid #b99a5c;color:#f3d48c;border-radius:99px;padding:7px 16px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}.tile{background:#ffffff08;border:1px solid #3e6475;border-radius:12px;padding:18px}.tile span{display:block;color:#a9c2ce;font-size:12px;text-transform:uppercase;letter-spacing:.12em}.tile strong{display:block;color:#f3d48c;font:27px Georgia,serif;margin-top:5px}
+h2{font:26px Georgia,serif;color:#f3d48c;margin:26px 0 8px}.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.feature{padding:14px;border-radius:10px;background:#ffffff08;border:1px solid #345568}.wallet{padding:16px;border:1px solid #b99a5c;border-radius:10px;background:#07131d;color:#f8e4b7;font:14px/1.8 ui-monospace,monospace;overflow-wrap:anywhere}
+button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:9px;background:linear-gradient(100deg,#b38a45,#f3d48c);color:#16130c;font-weight:800;letter-spacing:.1em;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.notice{font-size:13px;color:#c1d0d6;border-top:1px solid #456274;margin-top:24px;padding-top:18px}.notice strong{color:#f3d48c}footer{text-align:center;color:#8ba3ad;font-size:12px;margin:24px 0}
+@media(max-width:560px){.grid,.features{grid-template-columns:1fr}}
+</style></head><body><main>
+<header class="hero"><div class="eyebrow">A JOURNEY TO REMEMBER</div><div class="ship">🚢</div><h1>CRUISE SHIP</h1><p class="lead">Try your luck for an unforgettable cruise experience, with fine prizes and a memorable voyage.</p></header>
+<section class="card">
+<div class="prize"><small>FEATURED PRIZE DRAW</small><div class="winners">2 WINNERS</div><span class="pill">ONE ENTRY · 1 ETH</span></div>
+<div class="grid"><div class="tile"><span>Entry fee</span><strong>1 ETH</strong></div><div class="tile"><span>Trip duration</span><strong>1 Week – 1 Month</strong></div></div>
+<h2>Your Cruise Experience</h2><div class="features"><div class="feature">🎟️ Cruise ship ticket</div><div class="feature">🏆 Valuable prizes</div><div class="feature">☀️ Breakfast included</div><div class="feature">🍽️ Lunch included</div><div class="feature">🌙 Dinner included</div><div class="feature">👥 Two selected winners</div></div>
+<h2>Try Your Luck</h2><p>Maybe you will be one of the two winners. Give it a try!</p>
+<h2>Entry Wallet</h2><div class="wallet" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div><button id="copy">COPY WALLET ADDRESS</button>
+<p class="notice"><strong>Project status:</strong> This is a project concept, not confirmation of an active or authorized prize draw. No entries are currently being accepted and no cruise tickets or prizes are confirmed as funded or available. Official rules, travel dates, itinerary, eligibility, prize arrangements and applicable authorization must be published before entries can open. Winning is not guaranteed.</p>
+</section><footer>CRUISE SHIP · Project concept · Two potential winners</footer></main>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const a=document.getElementById('wallet').textContent.trim(),b=document.getElementById('copy');try{await navigator.clipboard.writeText(a)}catch(e){const t=document.createElement('textarea');t.value=a;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}b.textContent='ADDRESS COPIED';setTimeout(()=>b.textContent='COPY WALLET ADDRESS',2200)});</script></body></html>
