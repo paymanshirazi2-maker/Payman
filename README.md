@@ -1,76 +1,73 @@
 # Payman
-Nfti
-'Order: '+o.order_id+'<br>'+
-   'Country: '+o.country+' / Route: '+o.status+'<br>'+
-      'Amount: '+o.amount_wei+' wei<br>'+
-         'Payment: '+(o.payment_tx||'Not paid')+'<br>'+
-            'Assigned: '+(o.assigned_to||'Not assigned')+'<br>'+
-               '<small>Created: '+o.created_at+'</small><br>'+
-                  '<input class="assignee" placeholder="Assigned team / partner">'+
-                     '<textarea class="result" placeholder="Delivery report / result"></textarea>'+
-                        '<button class="start">Start execution</button>'+
-                           '<button class="finish">Mark completed</button>';
-                             d.querySelector('.start').onclick=()=>update(o.order_id,'processing',d,key);
-                               d.querySelector('.finish').onclick=()=>update(o.order_id,'completed',d,key);
-                                 box.appendChild(d);
-                                  });
-                                  }
-                                  async function update(id,status,card,key){
-                                   const assigned=card.querySelector('.assignee').value;
-                                    const result=card.querySelector('.result').value;
-                                     const r=await fetch('/admin/api/orders/'+id,{
-                                       method:'PATCH',
-                                         headers:{
-                                            'Content-Type':'application/json',
-                                               'X-Admin-Key':key
-                                                 },
-                                                   body:JSON.stringify({
-                                                      status:status,
-                                                         assigned_to:assigned,
-                                                            delivery_result:result
-                                                              })
-                                                               });
-                                                                const data=await r.json();
-                                                                 alert(r.ok?'Updated: '+data.status:(data.error||'Error'));
-                                                                  loadOrders();
-                                                                  }
-                                                                  </script>
-                                                                  </body>
-                                                                  </html>
-                                                                  """
 
+سامانه ثبت سفارش خدمات و تأیید پرداخت اتریوم.
 
-                                                                  @app.get("/admin")
-                                                                  def admin_dashboard():
-                                                                      return render_template_string(ADMIN_PAGE)
+## خدمات و قیمت‌های فعلی
 
+- تحویل ربات: 10 ETH
+- تحویل سخت‌افزار: 5 ETH
+- ادغام تراشه با ربات یا جسم فیزیکی: 20 ETH
+- خدمات «من ربات نیستم»: 1 ETH
 
-                                                                      # =====================================================
-                                                                      # HEALTH CHECK
-                                                                      # =====================================================
+این قیمت‌ها مطابق اطلاعات اعلام‌شده برای پروژه ثبت شده‌اند و قبل از عرضه عمومی باید از نظر تجاری و قراردادی تأیید شوند.
 
-                                                                      @app.get("/health")
-                                                                      def health():
-                                                                          return jsonify({
-                                                                                  "service": APP_NAME,
-                                                                                          "status": "online",
-                                                                                                  "network": "Ethereum Mainnet",
-                                                                                                          "chain_id": CHAIN_ID
-                                                                                                              })
+## قابلیت‌ها
 
+- ایجاد سفارش با شناسه یکتا
+- نمایش آدرس دریافت و مبلغ دقیق
+- دریافت هش تراکنش از مشتری
+- بررسی خودکار شبکه، آدرس مقصد، مبلغ، موفقیت تراکنش و تعداد تأییدها
+- جلوگیری از ثبت دوباره یک هش تراکنش
+- پنل مدیریت محافظت‌شده با کلید محرمانه
+- ثبت مسئول اجرا و گزارش تحویل
+- پایگاه داده SQLite و مسیر سلامت سرویس
 
-                                                                                                              # =====================================================
-                                                                                                              # START
-                                                                                                              # =====================================================
+## راه‌اندازی
 
-                                                                                                              if name == "main":
-                                                                                                                  network_check()
+Python 3.11 یا جدیدتر:
 
-                                                                                                                      logging.info("%s starting", APP_NAME)
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
 
-                                                                                                                          app.run(
-                                                                                                                                  host="0.0.0.0",
-                                                                                                                                          port=int(os.getenv("PORT", "8000")),
-                                                                                                                                                  debug=False,
-                                                                                                                                                          threaded=True
-                                                                                                                                                              )
+مقادیر زیر را در متغیرهای محیطی سرور تنظیم کنید:
+
+- `RECEIVING_ADDRESS`: آدرس عمومی کیف پولی که واقعاً تحت کنترل شماست.
+- `ETH_RPC_URL`: نشانی HTTPS سرویس‌دهنده RPC اتریوم Mainnet.
+- `ADMIN_KEY`: رمز تصادفی طولانی و محرمانه برای پنل مدیریت.
+- `CHAIN_ID=1` و `MIN_CONFIRMATIONS=12`.
+
+سپس اجرا:
+
+```bash
+python app.py
+```
+
+برای اجرای تولیدی:
+
+```bash
+gunicorn --workers 2 --threads 4 --timeout 60 app:app
+```
+
+## مسیرها
+
+- `/` صفحه ثبت سفارش
+- `/health` وضعیت سرویس و پیکربندی غیرمحرمانه
+- `/api/catalog` فهرست خدمات
+- `POST /api/orders` ایجاد سفارش
+- `POST /api/orders/<id>/payment` بررسی هش پرداخت؛ توکن سفارش در هدر `X-Order-Token`
+- `/admin` پنل مدیریت
+- `/admin/api/orders` فهرست سفارش‌ها؛ کلید در هدر `X-Admin-Key`
+
+## نکات امنیتی و عملیاتی
+
+- هرگز کلید خصوصی، عبارت بازیابی یا فایل کیف پول را در GitHub، متغیرهای عمومی یا کد قرار ندهید.
+- فقط آدرس عمومی کیف پول دریافت‌کننده در `RECEIVING_ADDRESS` قرار می‌گیرد.
+- از RPC معتبر HTTPS استفاده کنید و کلید RPC را محرمانه نگه دارید.
+- برای استقرار واقعی، دیسک پایدار لازم است؛ فایل SQLite نباید روی فایل‌سیستم موقت میزبان قرار گیرد.
+- قبل از دریافت وجه واقعی، آدرس مقصد، قیمت‌ها، شرایط تحویل، مالیات و تعهدات حقوقی را بررسی کنید.
+- این مخزن به‌تنهایی مشتری، درآمد یا اجرای فیزیکی خدمات ایجاد نمی‌کند. برای فروش واقعی باید دامنه، میزبانی پایدار، پشتیبانی مشتری و تیم تحویل آماده باشد.
+- این نسخه پرداخت را فقط پس از مشاهده تراکنش موفق و رسیدن به حداقل تأییدها ثبت می‌کند. در صورت قطعی RPC، پرداخت به‌عنوان تأییدشده علامت نمی‌خورد.
