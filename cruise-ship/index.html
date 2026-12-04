@@ -18,6 +18,6 @@ button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:9px;backgr
 <h2>Your Cruise Experience</h2><div class="features"><div class="feature">🎟️ Cruise ship ticket</div><div class="feature">🏆 Valuable prizes</div><div class="feature">☀️ Breakfast included</div><div class="feature">🍽️ Lunch included</div><div class="feature">🌙 Dinner included</div><div class="feature">👥 Two selected winners</div></div>
 <h2>Try Your Luck</h2><p>Maybe you will be one of the two winners. Give it a try!</p>
 <h2>Entry Wallet</h2><div class="wallet" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div><button id="copy">COPY WALLET ADDRESS</button>
-<p class="notice"><strong>Project status:</strong> Final project details will be announced by next month. The plan is to select two winners every month. The launch date and official participation terms will be announced separately.</p>
+<p class="notice"><strong>Project status:</strong> To be confirmed by next month. Two winners will be selected every month.</p>
 </section><footer>CRUISE SHIP · Monthly draw · Two winners</footer></main>
 <script>document.getElementById('copy').addEventListener('click',async()=>{const a=document.getElementById('wallet').textContent.trim(),b=document.getElementById('copy');try{await navigator.clipboard.writeText(a)}catch(e){const t=document.createElement('textarea');t.value=a;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}b.textContent='ADDRESS COPIED';setTimeout(()=>b.textContent='COPY WALLET ADDRESS',2200)});</script></body></html>
