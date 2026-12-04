@@ -1,0 +1,908 @@
+{
+  "platform": "Payman",
+  "version": 1,
+  "total": 100,
+  "model": "shared-platform",
+  "sites": [
+    {
+      "id": 1,
+      "category": "industrial",
+      "slug": "steel-shed",
+      "name": "طراحی و برآورد سوله",
+      "description": "دریافت مشخصات پروژه و درخواست پیش‌فاکتور",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 2,
+      "category": "industrial",
+      "slug": "steel-fabrication",
+      "name": "ساخت سازه فلزی",
+      "description": "ثبت سفارش ساخت قطعات و سازه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 3,
+      "category": "industrial",
+      "slug": "welding-service",
+      "name": "خدمات جوشکاری",
+      "description": "درخواست خدمات جوشکاری صنعتی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 4,
+      "category": "industrial",
+      "slug": "laser-cutting",
+      "name": "برش لیزر فلزات",
+      "description": "ثبت فایل و درخواست قیمت برش",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 5,
+      "category": "industrial",
+      "slug": "cnc-machining",
+      "name": "ماشین‌کاری CNC",
+      "description": "درخواست ساخت قطعه سفارشی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 6,
+      "category": "industrial",
+      "slug": "metal-bending",
+      "name": "خم‌کاری ورق",
+      "description": "ثبت سفارش خم‌کاری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 7,
+      "category": "industrial",
+      "slug": "sandwich-panel",
+      "name": "ساندویچ‌پنل",
+      "description": "استعلام خرید و نصب پنل",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 8,
+      "category": "industrial",
+      "slug": "industrial-painting",
+      "name": "رنگ صنعتی",
+      "description": "درخواست رنگ‌آمیزی قطعات",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 9,
+      "category": "industrial",
+      "slug": "industrial-maintenance",
+      "name": "تعمیرات صنعتی",
+      "description": "ثبت درخواست تعمیر و نگهداری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 10,
+      "category": "industrial",
+      "slug": "warehouse-equipment",
+      "name": "تجهیزات انبار",
+      "description": "سفارش تجهیزات انبارداری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 11,
+      "category": "commerce",
+      "slug": "workshop-supplies",
+      "name": "فروشگاه ملزومات کارگاهی",
+      "description": "خرید ابزار و ملزومات کارگاه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 12,
+      "category": "commerce",
+      "slug": "safety-equipment",
+      "name": "تجهیزات ایمنی",
+      "description": "درخواست خرید تجهیزات حفاظت فردی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 13,
+      "category": "commerce",
+      "slug": "fasteners-store",
+      "name": "پیچ و مهره",
+      "description": "سفارش اتصالات صنعتی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 14,
+      "category": "commerce",
+      "slug": "welding-consumables",
+      "name": "مصرفی جوشکاری",
+      "description": "سفارش الکترود و ملزومات جوش",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 15,
+      "category": "commerce",
+      "slug": "construction-tools",
+      "name": "ابزار ساختمانی",
+      "description": "خرید ابزار و تجهیزات ساختمان",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 16,
+      "category": "commerce",
+      "slug": "electrical-parts",
+      "name": "قطعات برق صنعتی",
+      "description": "استعلام و سفارش قطعات برق",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 17,
+      "category": "commerce",
+      "slug": "pumps-store",
+      "name": "فروشگاه پمپ",
+      "description": "انتخاب و درخواست پمپ",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 18,
+      "category": "commerce",
+      "slug": "solar-parts",
+      "name": "تجهیزات خورشیدی",
+      "description": "درخواست تجهیزات انرژی خورشیدی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 19,
+      "category": "commerce",
+      "slug": "office-supplies",
+      "name": "لوازم اداری",
+      "description": "سفارش لوازم اداری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 20,
+      "category": "commerce",
+      "slug": "custom-gifts",
+      "name": "هدایای سفارشی",
+      "description": "ثبت سفارش هدیه اختصاصی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 21,
+      "category": "digital",
+      "slug": "website-design",
+      "name": "طراحی وب‌سایت",
+      "description": "ثبت سفارش طراحی سایت",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 22,
+      "category": "digital",
+      "slug": "online-store-setup",
+      "name": "راه‌اندازی فروشگاه آنلاین",
+      "description": "درخواست ساخت فروشگاه اینترنتی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 23,
+      "category": "digital",
+      "slug": "logo-design",
+      "name": "طراحی لوگو",
+      "description": "سفارش هویت بصری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 24,
+      "category": "digital",
+      "slug": "brand-identity",
+      "name": "هویت برند",
+      "description": "درخواست طراحی هویت برند",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 25,
+      "category": "digital",
+      "slug": "seo-service",
+      "name": "خدمات سئو",
+      "description": "درخواست بررسی و بهینه‌سازی سایت",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 26,
+      "category": "digital",
+      "slug": "content-writing",
+      "name": "تولید محتوا",
+      "description": "سفارش محتوای متنی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 27,
+      "category": "digital",
+      "slug": "translation",
+      "name": "ترجمه تخصصی",
+      "description": "ثبت سفارش ترجمه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 28,
+      "category": "digital",
+      "slug": "video-editing",
+      "name": "تدوین ویدئو",
+      "description": "سفارش تدوین ویدئو",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 29,
+      "category": "digital",
+      "slug": "product-photography",
+      "name": "عکاسی محصول",
+      "description": "درخواست عکاسی تجاری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 30,
+      "category": "digital",
+      "slug": "social-media",
+      "name": "مدیریت شبکه اجتماعی",
+      "description": "درخواست مدیریت محتوا",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 31,
+      "category": "ai",
+      "slug": "ai-chatbot",
+      "name": "چت‌بات هوشمند",
+      "description": "سفارش طراحی دستیار پاسخ‌گو",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 32,
+      "category": "ai",
+      "slug": "ai-customer-support",
+      "name": "پشتیبانی مشتری با هوش مصنوعی",
+      "description": "راه‌اندازی پاسخ‌گوی خودکار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 33,
+      "category": "ai",
+      "slug": "document-automation",
+      "name": "اتوماسیون اسناد",
+      "description": "سفارش پردازش خودکار اسناد",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 34,
+      "category": "ai",
+      "slug": "ai-data-analysis",
+      "name": "تحلیل داده",
+      "description": "درخواست تحلیل داده‌های کسب‌وکار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 35,
+      "category": "ai",
+      "slug": "ai-image-service",
+      "name": "خدمات تصویر هوش مصنوعی",
+      "description": "ثبت سفارش تولید تصویر اختصاصی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 36,
+      "category": "ai",
+      "slug": "ai-voice",
+      "name": "خدمات صوت هوشمند",
+      "description": "تبدیل و پردازش صوت",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 37,
+      "category": "ai",
+      "slug": "workflow-automation",
+      "name": "اتوماسیون فرایندها",
+      "description": "طراحی گردش‌کار خودکار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 38,
+      "category": "ai",
+      "slug": "ai-translation",
+      "name": "ترجمه هوشمند سازمانی",
+      "description": "راه‌اندازی ترجمه گردش‌کار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 39,
+      "category": "ai",
+      "slug": "ai-knowledgebase",
+      "name": "پایگاه دانش هوشمند",
+      "description": "ساخت سامانه جست‌وجوی اسناد",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 40,
+      "category": "ai",
+      "slug": "ai-agent-setup",
+      "name": "راه‌اندازی عامل هوشمند",
+      "description": "سفارش عامل نرم‌افزاری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 41,
+      "category": "software",
+      "slug": "invoice-tool",
+      "name": "ابزار صدور فاکتور",
+      "description": "دسترسی به ابزار فاکتور آنلاین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 42,
+      "category": "software",
+      "slug": "booking-system",
+      "name": "سامانه نوبت‌دهی",
+      "description": "راه‌اندازی رزرو آنلاین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 43,
+      "category": "software",
+      "slug": "inventory-system",
+      "name": "مدیریت موجودی",
+      "description": "راه‌اندازی انبارداری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 44,
+      "category": "software",
+      "slug": "crm-setup",
+      "name": "راه‌اندازی CRM",
+      "description": "پیاده‌سازی مدیریت مشتری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 45,
+      "category": "software",
+      "slug": "project-dashboard",
+      "name": "داشبورد پروژه",
+      "description": "ساخت داشبورد مدیریتی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 46,
+      "category": "software",
+      "slug": "quotation-builder",
+      "name": "سازنده پیش‌فاکتور",
+      "description": "ساخت پیش‌فاکتور آنلاین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 47,
+      "category": "software",
+      "slug": "form-builder",
+      "name": "فرم‌ساز کسب‌وکار",
+      "description": "ساخت فرم‌های سفارشی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 48,
+      "category": "software",
+      "slug": "pdf-tools",
+      "name": "ابزارهای PDF",
+      "description": "خدمات پردازش اسناد PDF",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 49,
+      "category": "software",
+      "slug": "data-cleaning",
+      "name": "پاک‌سازی داده",
+      "description": "خدمات پاک‌سازی فایل داده",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 50,
+      "category": "software",
+      "slug": "api-integration",
+      "name": "اتصال API",
+      "description": "یکپارچه‌سازی سامانه‌ها",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 51,
+      "category": "education",
+      "slug": "online-tutoring",
+      "name": "آموزش آنلاین",
+      "description": "درخواست جلسه آموزشی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 52,
+      "category": "education",
+      "slug": "technical-training",
+      "name": "آموزش فنی",
+      "description": "ثبت‌نام دوره مهارتی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 53,
+      "category": "education",
+      "slug": "coding-lessons",
+      "name": "آموزش برنامه‌نویسی",
+      "description": "درخواست آموزش کدنویسی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 54,
+      "category": "education",
+      "slug": "business-consulting",
+      "name": "مشاوره کسب‌وکار",
+      "description": "رزرو جلسه مشاوره",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 55,
+      "category": "education",
+      "slug": "career-coaching",
+      "name": "مشاوره مسیر شغلی",
+      "description": "درخواست برنامه شغلی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 56,
+      "category": "education",
+      "slug": "language-learning",
+      "name": "آموزش زبان",
+      "description": "ثبت درخواست آموزش زبان",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 57,
+      "category": "education",
+      "slug": "exam-preparation",
+      "name": "آمادگی آزمون",
+      "description": "دریافت برنامه آمادگی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 58,
+      "category": "education",
+      "slug": "technical-docs",
+      "name": "مستندسازی فنی",
+      "description": "سفارش مستندات پروژه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 59,
+      "category": "education",
+      "slug": "engineering-review",
+      "name": "بازبینی مهندسی",
+      "description": "درخواست بررسی نقشه و مدارک",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 60,
+      "category": "education",
+      "slug": "online-workshop",
+      "name": "کارگاه آنلاین",
+      "description": "ثبت‌نام کارگاه تخصصی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 61,
+      "category": "marketing",
+      "slug": "local-business-sites",
+      "name": "سایت کسب‌وکار محلی",
+      "description": "ساخت سایت معرفی کسب‌وکار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 62,
+      "category": "marketing",
+      "slug": "lead-generation",
+      "name": "جذب مشتری بالقوه",
+      "description": "راه‌اندازی فرم جذب سرنخ",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 63,
+      "category": "marketing",
+      "slug": "landing-pages",
+      "name": "صفحه فرود تبلیغاتی",
+      "description": "طراحی صفحه فرود کمپین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 64,
+      "category": "marketing",
+      "slug": "email-campaigns",
+      "name": "بازاریابی ایمیلی",
+      "description": "طراحی کمپین ایمیلی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 65,
+      "category": "marketing",
+      "slug": "catalog-design",
+      "name": "طراحی کاتالوگ",
+      "description": "سفارش کاتالوگ دیجیتال",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 66,
+      "category": "marketing",
+      "slug": "menu-design",
+      "name": "طراحی منوی دیجیتال",
+      "description": "ساخت منوی آنلاین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 67,
+      "category": "marketing",
+      "slug": "event-promotion",
+      "name": "تبلیغ رویداد",
+      "description": "درخواست صفحه و کمپین رویداد",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 68,
+      "category": "marketing",
+      "slug": "affiliate-sites",
+      "name": "معرفی و همکاری فروش",
+      "description": "راه‌اندازی صفحه همکاری فروش",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 69,
+      "category": "marketing",
+      "slug": "review-platform",
+      "name": "سامانه معرفی خدمات",
+      "description": "ثبت کسب‌وکار و خدمات",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 70,
+      "category": "marketing",
+      "slug": "classified-listings",
+      "name": "آگهی تخصصی",
+      "description": "ثبت آگهی خدمات و کالا",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 71,
+      "category": "global",
+      "slug": "remote-assistance",
+      "name": "دستیار دورکار",
+      "description": "درخواست خدمات پشتیبانی دورکار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 72,
+      "category": "global",
+      "slug": "virtual-assistant",
+      "name": "دستیار مجازی",
+      "description": "سفارش امور اداری آنلاین",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 73,
+      "category": "global",
+      "slug": "research-service",
+      "name": "تحقیق اینترنتی",
+      "description": "درخواست تحقیق بازار و منابع",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 74,
+      "category": "global",
+      "slug": "market-research",
+      "name": "تحقیق بازار",
+      "description": "سفارش گزارش بازار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 75,
+      "category": "global",
+      "slug": "supplier-finder",
+      "name": "یافتن تأمین‌کننده",
+      "description": "درخواست شناسایی تأمین‌کننده",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 76,
+      "category": "global",
+      "slug": "b2b-introductions",
+      "name": "معرفی تجاری B2B",
+      "description": "ثبت درخواست ارتباط تجاری",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 77,
+      "category": "global",
+      "slug": "document-formatting",
+      "name": "صفحه‌آرایی اسناد",
+      "description": "سفارش قالب‌بندی اسناد",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 78,
+      "category": "global",
+      "slug": "presentation-design",
+      "name": "طراحی ارائه",
+      "description": "سفارش فایل ارائه حرفه‌ای",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 79,
+      "category": "global",
+      "slug": "resume-service",
+      "name": "رزومه حرفه‌ای",
+      "description": "سفارش رزومه و پروفایل شغلی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 80,
+      "category": "global",
+      "slug": "technical-support",
+      "name": "پشتیبانی فنی آنلاین",
+      "description": "ثبت درخواست پشتیبانی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 81,
+      "category": "home",
+      "slug": "interior-planning",
+      "name": "برنامه‌ریزی دکوراسیون",
+      "description": "درخواست طرح اولیه فضا",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 82,
+      "category": "home",
+      "slug": "furniture-custom",
+      "name": "مبلمان سفارشی",
+      "description": "ثبت سفارش ساخت مبلمان",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 83,
+      "category": "home",
+      "slug": "home-repair",
+      "name": "تعمیرات منزل",
+      "description": "ثبت درخواست تعمیر",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 84,
+      "category": "home",
+      "slug": "smart-home",
+      "name": "خانه هوشمند",
+      "description": "درخواست طراحی هوشمندسازی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 85,
+      "category": "home",
+      "slug": "garden-design",
+      "name": "طراحی فضای سبز",
+      "description": "درخواست طراحی محوطه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 86,
+      "category": "home",
+      "slug": "cleaning-booking",
+      "name": "رزرو خدمات نظافت",
+      "description": "ثبت سفارش نظافت",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 87,
+      "category": "home",
+      "slug": "moving-service",
+      "name": "خدمات جابه‌جایی",
+      "description": "درخواست حمل و جابه‌جایی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 88,
+      "category": "home",
+      "slug": "appliance-repair",
+      "name": "تعمیر لوازم خانگی",
+      "description": "ثبت درخواست تعمیر",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 89,
+      "category": "home",
+      "slug": "custom-kitchen",
+      "name": "کابینت و آشپزخانه",
+      "description": "درخواست طراحی و ساخت",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 90,
+      "category": "home",
+      "slug": "lighting-design",
+      "name": "طراحی روشنایی",
+      "description": "درخواست طراحی نورپردازی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 91,
+      "category": "special",
+      "slug": "robotics-consulting",
+      "name": "مشاوره رباتیک",
+      "description": "درخواست مشاوره رباتیک",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 92,
+      "category": "special",
+      "slug": "prototype-design",
+      "name": "طراحی نمونه اولیه",
+      "description": "سفارش طراحی نمونه اولیه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 93,
+      "category": "special",
+      "slug": "iot-integration",
+      "name": "یکپارچه‌سازی اینترنت اشیا",
+      "description": "درخواست اتصال تجهیزات",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 94,
+      "category": "special",
+      "slug": "embedded-software",
+      "name": "نرم‌افزار نهفته",
+      "description": "سفارش توسعه نرم‌افزار دستگاه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 95,
+      "category": "special",
+      "slug": "electronics-design",
+      "name": "طراحی الکترونیک",
+      "description": "درخواست طراحی مدار",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 96,
+      "category": "special",
+      "slug": "3d-modeling",
+      "name": "مدل‌سازی سه‌بعدی",
+      "description": "سفارش مدل سه‌بعدی",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 97,
+      "category": "special",
+      "slug": "3d-printing",
+      "name": "چاپ سه‌بعدی",
+      "description": "درخواست چاپ قطعه",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 98,
+      "category": "special",
+      "slug": "technical-procurement",
+      "name": "تأمین فنی",
+      "description": "درخواست تأمین قطعات",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 99,
+      "category": "special",
+      "slug": "quality-inspection",
+      "name": "بازرسی کیفیت",
+      "description": "درخواست بازرسی و گزارش",
+      "enabled": false,
+      "stage": "planned"
+    },
+    {
+      "id": 100,
+      "category": "special",
+      "slug": "custom-engineering",
+      "name": "مهندسی سفارشی",
+      "description": "ثبت پروژه مهندسی ویژه",
+      "enabled": false,
+      "stage": "planned"
+    }
+  ]
+}
