@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="American Lottery project information and entry details."><title>American Lottery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#3a1014,#100d0e 55%,#080808);color:#fff;font:16px/1.6 Arial,sans-serif}
+main{width:min(900px,92%);margin:auto;padding:42px 0}.hero{text-align:center;padding:22px 0 30px}.flag{font-size:30px;letter-spacing:8px;color:#e7c56e}h1{font:700 clamp(42px,8vw,76px)/1 Georgia,serif;margin:15px 0;color:#f4d47b;text-transform:uppercase;text-shadow:0 3px 25px #d49c3633}.sub{color:#d5c9c4;max-width:660px;margin:0 auto}
+.card{border:1px solid #8a6a3b;border-radius:20px;padding:clamp(22px,5vw,42px);background:linear-gradient(145deg,#241719ed,#111011f5);box-shadow:0 22px 80px #0009}
+.prize{text-align:center;padding:20px 10px 26px}.prize small{letter-spacing:.2em;color:#d9bd79}.amount{font:700 clamp(48px,10vw,82px)/1.15 Georgia,serif;color:#f5d77f;margin:10px 0}.tag{display:inline-block;border:1px solid #9c7941;color:#f0d18a;border-radius:99px;padding:7px 16px;font-size:13px}
+.details{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}.tile{background:#ffffff08;border:1px solid #594334;border-radius:12px;padding:18px}.tile span{display:block;color:#b9aaa4;font-size:12px;text-transform:uppercase;letter-spacing:.12em}.tile strong{display:block;color:#f1d48b;font:27px Georgia,serif;margin-top:5px}
+h2{font:26px Georgia,serif;color:#e8c978;margin:25px 0 8px}.wallet{padding:16px;border:1px solid #80633a;border-radius:10px;background:#090909;color:#f5dfad;font:14px/1.8 ui-monospace,monospace;overflow-wrap:anywhere}
+button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:9px;background:linear-gradient(100deg,#b8893c,#f4d98d);color:#1a1207;font-weight:800;letter-spacing:.1em;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.notice{font-size:13px;color:#c4b8b2;border-top:1px solid #604b39;margin-top:24px;padding-top:18px}.notice strong{color:#f0d18a}footer{text-align:center;color:#8f8580;font-size:12px;margin:24px 0}
+@media(max-width:560px){.details{grid-template-columns:1fr}}
+</style></head>
+<body><main><header class="hero"><div class="flag">★ ★ ★</div><h1>American Lottery</h1><p class="sub">One entry. One chance to win a life-changing prize.</p></header>
+<section class="card"><div class="prize"><small>ADVERTISED GRAND PRIZE</small><div class="amount">$1,000,000</div><span class="tag">ONE ENTRY PER PURCHASE</span></div>
+<div class="details"><div class="tile"><span>Entry price</span><strong>0.5 ETH</strong></div><div class="tile"><span>Entries per purchase</span><strong>1 Chance</strong></div></div>
+<h2>Try Your Chance</h2><p>Make every decision carefully. A purchase does not guarantee a prize or a financial return. Review the official rules, eligibility requirements, draw date, odds, prize funding and claim process before participating.</p>
+<h2>Entry Payment Wallet</h2><div class="wallet" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div><button id="copy">COPY WALLET ADDRESS</button>
+<p class="notice"><strong>Important:</strong> This page is an informational concept and is not proof of an authorized lottery, funded prize pool, or valid entry. No draw is currently represented as active. Do not send cryptocurrency unless and until the operator publishes verifiable official rules, confirms legal authorization in the participant's jurisdiction, identifies the organizer, establishes prize funding and provides a verifiable entry confirmation process. There is no “no-loss” guarantee; lottery participation involves the risk of losing the full entry amount. Cryptocurrency transfers are generally irreversible.</p>
+</section><footer>AMERICAN LOTTERY · Independent project concept · Verify all terms before any transfer.</footer></main>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const a=document.getElementById('wallet').textContent.trim(),b=document.getElementById('copy');try{await navigator.clipboard.writeText(a)}catch(e){const t=document.createElement('textarea');t.value=a;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}b.textContent='ADDRESS COPIED';setTimeout(()=>b.textContent='COPY WALLET ADDRESS',2200)});</script>
+</body></html>
