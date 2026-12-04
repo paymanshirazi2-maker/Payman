@@ -418,7 +418,7 @@ main{max-width:650px;margin:8vh auto;background:white;padding:26px;border-radius
 a{color:#1457a6}small{color:#657184}</style><main>
 <p><a href="/platform">Back to Payman Directory</a></p><h1>{{site.name}}</h1>
 <p>{{site.description}}</p><p>This brand is listed in the Payman launch directory.</p>
-<p><strong>Status: هنوز آماده فروش و دریافت وجه نیست.</strong></p>
+<p><strong>Status: Not yet available for sale or payment.</strong></p>
 <small>Payments will not be accepted until the service, delivery team, and fulfillment terms are ready.</small>
 </main></html>
 """
