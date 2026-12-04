@@ -1,5 +1,6 @@
 import os
 import re
+import hmac
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -8,6 +9,7 @@ from flask import Blueprint, jsonify, request, render_template_string
 
 marketplace_bp = Blueprint("ai_marketplace", __name__)
 DB_PATH = os.getenv("DATABASE_PATH", "payman.sqlite3")
+ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 AGENTS = [
     {"id":"research","name":"عامل تحقیق و تحلیل","description":"جست‌وجو، جمع‌بندی منابع و تهیه گزارش ساختاریافته","deliverable":"گزارش مستند و فهرست منابع","price_note":"قیمت پس از بررسی دامنه کار"},
@@ -113,3 +115,16 @@ def create_agent_request():
     except sqlite3.Error:
         return jsonify(error="ثبت درخواست فعلاً ممکن نیست؛ بعداً تلاش کنید."), 503
     return jsonify(request_id=request_id, status="new"), 201
+
+
+def _admin_ok():
+    supplied = request.headers.get("X-Admin-Key", "")
+    return bool(ADMIN_KEY) and hmac.compare_digest(supplied, ADMIN_KEY)
+
+@marketplace_bp.get("/admin/api/agent-requests")
+def admin_agent_requests():
+    if not _admin_ok():
+        return jsonify(error="دسترسی غیرمجاز است."), 401
+    with _db() as conn:
+        rows = conn.execute("SELECT id,agent_id,name,email,brief,status,created_at FROM agent_requests ORDER BY created_at DESC LIMIT 300").fetchall()
+    return jsonify([dict(row) for row in rows])
