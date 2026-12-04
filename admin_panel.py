@@ -23,7 +23,7 @@ let adminKey="",active="orders";
 const statusEl=document.getElementById("status"),list=document.getElementById("list");
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 async function load(tab=active){
- active=tab;document.getElementById("heading").textContent=tab==="orders"?"Orders":"درخواست‌های عامل هوش مصنوعی";
+ active=tab;document.getElementById("heading").textContent=tab==="orders"?"Orders":"AI Agent Requests";
  list.replaceChildren(el("p","Loading data...","muted"));
  try{
   const path=tab==="orders"?"/admin/api/orders":"/admin/api/agent-requests";
@@ -53,7 +53,7 @@ async function load(tab=active){
 }
 document.getElementById("connect").onclick=async()=>{
  adminKey=document.getElementById("secret").value.trim();
- if(!adminKey){statusEl.textContent="Admin key را وارد کنید.";return}
+ if(!adminKey){statusEl.textContent="Please enter your admin key.";return}
  await load("orders");
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(adminKey)load(b.dataset.tab)});
