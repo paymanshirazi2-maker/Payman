@@ -244,7 +244,7 @@ def admin_update_order(order_id):
     if not admin_required():
         return jsonify(error="دسترسی غیرمجاز است."), 401
     data = request.get_json(silent=True) or {}
-    allowed_status = {"paid", "processing", "completed", "cancelled"}
+    allowed_status = {"pending_payment", "paid", "processing", "completed", "cancelled"}
     status = data.get("status")
     assigned = data.get("assigned_to", "")
     result = data.get("delivery_result", "")
@@ -258,8 +258,8 @@ def admin_update_order(order_id):
         row = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
         if not row:
             return jsonify(error="سفارش پیدا نشد."), 404
-        if status == "paid" and row["status"] == "pending_payment":
-            return jsonify(error="پرداخت فقط با تأیید خودکار شبکه ثبت می‌شود."), 409
+        if row["status"] == "pending_payment" and status in {"paid", "processing", "completed"}:
+            return jsonify(error="تا قبل از تأیید خودکار پرداخت، سفارش قابل اجرا نیست."), 409
         conn.execute("""
         UPDATE orders SET status=?, assigned_to=?, delivery_result=?, updated_at=? WHERE id=?
         """, (status, assigned.strip(), result.strip(), now(), order_id))
@@ -337,7 +337,7 @@ async function loadOrders(){
   const tx=document.createElement('p');tx.textContent='تراکنش: '+(o.tx_hash||'ثبت نشده');card.append(tx);
   const assigned=document.createElement('input');assigned.placeholder='مسئول اجرا';assigned.value=o.assigned_to||'';card.append(assigned);
   const report=document.createElement('textarea');report.placeholder='گزارش تحویل';report.value=o.delivery_result||'';report.className='wide';card.append(report);
-  const status=document.createElement('select');['paid','processing','completed','cancelled'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;status.append(op)});status.value=o.status==='pending_payment'?'paid':o.status;card.append(status);
+  const status=document.createElement('select');['pending_payment','paid','processing','completed','cancelled'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;status.append(op)});status.value=o.status;card.append(status);
   const save=document.createElement('button');save.textContent='ذخیره تغییرات';save.onclick=async()=>{
    const u=await fetch('/admin/api/orders/'+o.id,{method:'PATCH',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify({status:status.value,assigned_to:assigned.value,delivery_result:report.value})});
    const d=await u.json();alert(u.ok?'ذخیره شد':(d.error||'خطا'));if(u.ok)loadOrders()
@@ -348,8 +348,9 @@ async function loadOrders(){
 </script></html>
 """
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     if not ADMIN_KEY:
         log.warning("ADMIN_KEY is not configured; admin API remains locked.")
     if not valid_address(RECEIVING_ADDRESS):
