@@ -13,6 +13,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from flask import Flask, jsonify, request, render_template_string
+from ai_marketplace import marketplace_bp
 
 APP_NAME = "Payman"
 DB_PATH = os.getenv("DATABASE_PATH", "payman.sqlite3")
@@ -32,6 +33,7 @@ PRODUCTS = {
 }
 
 app = Flask(__name__)
+app.register_blueprint(marketplace_bp)
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 log = logging.getLogger(APP_NAME)
