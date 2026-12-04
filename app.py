@@ -27,10 +27,10 @@ RPC_TIMEOUT = max(3, int(os.getenv("RPC_TIMEOUT", "15")))
 MAX_CONTENT_LENGTH = 16 * 1024
 
 PRODUCTS = {
-    "robot_delivery": {"name": "تحویل ربات", "eth": "10"},
-    "hardware_delivery": {"name": "تحویل سخت‌افزار", "eth": "5"},
-    "chip_integration": {"name": "ادغام تراشه با ربات یا جسم فیزیکی", "eth": "20"},
-    "not_a_robot": {"name": "خدمات «من ربات نیستم»", "eth": "1"},
+    "robot_delivery": {"name": "Robot Delivery Service", "eth": "10"},
+    "hardware_delivery": {"name": "Hardware Delivery Service", "eth": "5"},
+    "chip_integration": {"name": "Chip Integration with a Robot or Physical Device", "eth": "20"},
+    "not_a_robot": {"name": "Non-Robot Service", "eth": "1"},
 }
 
 app = Flask(__name__)
@@ -84,7 +84,7 @@ def valid_tx_hash(value):
 
 def rpc(method, params):
     if not RPC_URL:
-        raise RuntimeError("ETH_RPC_URL تنظیم نشده است.")
+        raise RuntimeError("ETH_RPC_URL is not configured.")
     payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = Request(RPC_URL, data=payload, headers={"Content-Type": "application/json"}, method="POST")
     try:
@@ -92,15 +92,15 @@ def rpc(method, params):
             data = json.loads(response.read().decode("utf-8"))
     except (URLError, TimeoutError, ValueError) as exc:
         log.warning("Ethereum RPC request failed: %s", type(exc).__name__)
-        raise RuntimeError("ارتباط با شبکه اتریوم برقرار نشد؛ بعداً دوباره تلاش کنید.") from exc
+        raise RuntimeError("Could not connect to the Ethereum network. Please try again later.") from exc
     if data.get("error"):
-        raise RuntimeError("پاسخ شبکه اتریوم نامعتبر بود.")
+        raise RuntimeError("Invalid response from the Ethereum network.")
     return data.get("result")
 
 def verify_payment(tx_hash, expected_wei, expected_to):
     network_id = rpc("eth_chainId", [])
     if not network_id or int(network_id, 16) != CHAIN_ID:
-        raise RuntimeError("شبکه RPC با شبکه تنظیم‌شده مطابقت ندارد.")
+        raise RuntimeError("The RPC network does not match the configured network.")
     tx = rpc("eth_getTransactionByHash", [tx_hash])
     if not tx:
         return {"state": "not_found"}
@@ -132,7 +132,7 @@ def order_dict(row):
 
 @app.errorhandler(413)
 def too_large(_):
-    return jsonify(error="درخواست بیش از حد بزرگ است."), 413
+    return jsonify(error="Request payload is too large."), 413
 
 @app.get("/")
 def home():
@@ -158,13 +158,13 @@ def catalog():
 @app.post("/api/orders")
 def create_order():
     if not valid_address(RECEIVING_ADDRESS):
-        return jsonify(error="آدرس دریافت وجه در تنظیمات سرور ثبت نشده است."), 503
+        return jsonify(error="The receiving address is not configured on the server."), 503
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return jsonify(error="بدنه درخواست معتبر نیست."), 400
+        return jsonify(error="Invalid request body."), 400
     code = data.get("product_code")
     if not isinstance(code, str) or code not in PRODUCTS:
-        return jsonify(error="خدمت انتخاب‌شده معتبر نیست."), 400
+        return jsonify(error="Selected service is invalid."), 400
     product = PRODUCTS[code]
     order_id = uuid.uuid4().hex
     customer_token = secrets.token_urlsafe(32)
@@ -184,42 +184,42 @@ def create_order():
         "amount_eth": product["eth"],
         "receiving_address": RECEIVING_ADDRESS,
         "status": "pending_payment",
-        "message": "مبلغ دقیق را به آدرس نمایش‌داده‌شده ارسال کنید؛ سپس هش تراکنش را ثبت کنید."
+        "message": "Send the exact amount to the displayed address, then submit the transaction hash."
     }), 201
 
 @app.post("/api/orders/<order_id>/payment")
 def submit_payment(order_id):
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return jsonify(error="بدنه درخواست معتبر نیست."), 400
+        return jsonify(error="Invalid request body."), 400
     token = request.headers.get("X-Order-Token", "")
     tx_hash = data.get("tx_hash", "")
     if not valid_tx_hash(tx_hash):
-        return jsonify(error="هش تراکنش معتبر نیست."), 400
+        return jsonify(error="Invalid transaction hash."), 400
     with db() as conn:
         row = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
         if not row or not hmac.compare_digest(row["customer_token"], token):
-            return jsonify(error="سفارش پیدا نشد یا دسترسی معتبر نیست."), 404
+            return jsonify(error="Order not found or access token is invalid."), 404
         if row["status"] in ("paid", "processing", "completed"):
-            return jsonify(error="پرداخت این سفارش قبلاً تأیید شده است.", status=row["status"]), 409
+            return jsonify(error="Payment for this order has already been confirmed.", status=row["status"]), 409
         existing = conn.execute("SELECT id FROM orders WHERE tx_hash=?", (tx_hash.lower(),)).fetchone()
         if existing and existing["id"] != order_id:
-            return jsonify(error="این تراکنش قبلاً برای سفارش دیگری ثبت شده است."), 409
+            return jsonify(error="This transaction has already been submitted for another order."), 409
     try:
         result = verify_payment(tx_hash, row["amount_wei"], row["receiving_address"])
     except RuntimeError as exc:
         return jsonify(error=str(exc)), 503
     state = result["state"]
     messages = {
-        "not_found": "تراکنش در شبکه پیدا نشد.",
-        "wrong_recipient": "آدرس مقصد تراکنش با آدرس دریافت وجه مطابقت ندارد.",
-        "wrong_amount": "مبلغ تراکنش دقیقاً با مبلغ سفارش برابر نیست.",
-        "wrong_network": "تراکنش روی شبکه صحیح انجام نشده است.",
-        "failed": "تراکنش در شبکه ناموفق شده است.",
+        "not_found": "Transaction not found on the network.",
+        "wrong_recipient": "Transaction recipient does not match the receiving address.",
+        "wrong_amount": "Transaction amount does not exactly match the order amount.",
+        "wrong_network": "Transaction was not made on the configured network.",
+        "failed": "Transaction failed on the network.",
     }
     if state != "confirmed":
         status = 202 if state == "confirming" else 400
-        return jsonify(error=messages.get(state, "تراکنش هنوز تأیید نهایی نشده است."),
+        return jsonify(error=messages.get(state, "Transaction has not received the required confirmations yet."),
                        state=state, confirmations=result.get("confirmations", 0)), status
     stamp = now()
     with db() as conn:
@@ -229,11 +229,11 @@ def submit_payment(order_id):
             WHERE id=? AND status='pending_payment'
             """, (tx_hash.lower(), result["sender"], stamp, order_id))
         except sqlite3.IntegrityError:
-            return jsonify(error="این تراکنش قبلاً ثبت شده است."), 409
+            return jsonify(error="This transaction has already been recorded."), 409
         updated = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
     if not updated or updated["status"] != "paid":
-        return jsonify(error="وضعیت سفارش تغییر کرده است؛ صفحه را تازه‌سازی کنید."), 409
-    return jsonify(message="پرداخت با موفقیت روی شبکه تأیید شد.", status="paid"), 200
+        return jsonify(error="Order status has changed. Please refresh the page."), 409
+    return jsonify(message="Payment successfully confirmed on the network.", status="paid"), 200
 
 @app.get("/admin")
 def admin_page():
@@ -242,7 +242,7 @@ def admin_page():
 @app.get("/admin/api/orders")
 def admin_orders():
     if not admin_required():
-        return jsonify(error="دسترسی غیرمجاز است."), 401
+        return jsonify(error="Unauthorized."), 401
     with db() as conn:
         rows = conn.execute("SELECT * FROM orders ORDER BY created_at DESC LIMIT 500").fetchall()
     return jsonify([order_dict(row) for row in rows])
@@ -250,24 +250,24 @@ def admin_orders():
 @app.patch("/admin/api/orders/<order_id>")
 def admin_update_order(order_id):
     if not admin_required():
-        return jsonify(error="دسترسی غیرمجاز است."), 401
+        return jsonify(error="Unauthorized."), 401
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return jsonify(error="بدنه درخواست معتبر نیست."), 400
+        return jsonify(error="Invalid request body."), 400
     allowed_status = {"pending_payment", "paid", "processing", "completed", "cancelled"}
     status = data.get("status")
     assigned = data.get("assigned_to", "")
     result = data.get("delivery_result", "")
     if status not in allowed_status:
-        return jsonify(error="وضعیت درخواستی معتبر نیست."), 400
+        return jsonify(error="Requested status is invalid."), 400
     if not isinstance(assigned, str) or len(assigned) > 200:
-        return jsonify(error="نام مسئول بیش از حد طولانی است."), 400
+        return jsonify(error="Assignee name is too long."), 400
     if not isinstance(result, str) or len(result) > 5000:
-        return jsonify(error="گزارش تحویل بیش از حد طولانی است."), 400
+        return jsonify(error="Delivery report is too long."), 400
     with db() as conn:
         row = conn.execute("SELECT status FROM orders WHERE id=?", (order_id,)).fetchone()
         if not row:
-            return jsonify(error="سفارش پیدا نشد."), 404
+            return jsonify(error="Order not found."), 404
         current = row["status"]
         transitions = {
             "pending_payment": {"cancelled"},
@@ -277,18 +277,18 @@ def admin_update_order(order_id):
             "cancelled": set(),
         }
         if status != current and status not in transitions.get(current, set()):
-            return jsonify(error="تغییر وضعیت درخواستی مجاز نیست."), 409
+            return jsonify(error="Requested status transition is not allowed."), 409
         conn.execute("""
         UPDATE orders SET status=?, assigned_to=?, delivery_result=?, updated_at=? WHERE id=?
         """, (status, assigned.strip(), result.strip(), now(), order_id))
     return jsonify(status=status)
 
 PUBLIC_PAGE = r"""
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Payman | سفارش خدمات</title>
+<title>Payman | Service Orders</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f4f6f8;color:#18202a;margin:0;padding:24px}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#18202a;margin:0;padding:24px}
 main{max-width:680px;margin:auto;background:white;padding:24px;border-radius:14px}
 h1{margin-top:0} .service{display:block;border:1px solid #d8dee6;padding:14px;margin:10px 0;border-radius:9px}
 button,input{font:inherit;padding:12px;border-radius:8px;border:1px solid #ccd3dc}
@@ -296,69 +296,69 @@ button{background:#172b4d;color:white;cursor:pointer;width:100%;margin-top:12px}
 input{width:calc(100% - 26px);direction:ltr}
 #result{margin-top:18px;overflow-wrap:anywhere;line-height:2}
 small{color:#5d6875}
-</style><main><h1>Payman</h1><p>ثبت سفارش خدمات</p>
+</style><main><h1>Payman</h1><p>Place a Service Order</p>
 <form id="orderForm">
 {% for code,p in products.items() %}
 <label class="service"><input style="width:auto" type="radio" name="product_code" value="{{code}}" required>
 <strong>{{p.name}}</strong> — {{p.eth}} ETH</label>
 {% endfor %}
-<button type="submit">ایجاد سفارش</button></form>
+<button type="submit">Create Order</button></form>
 <section id="result" hidden></section>
 <script>
 const form=document.getElementById('orderForm'),out=document.getElementById('result');
 form.addEventListener('submit',async e=>{
  e.preventDefault();const code=new FormData(form).get('product_code');
- const b=form.querySelector('button');b.disabled=true;b.textContent='در حال ثبت سفارش...';
+ const b=form.querySelector('button');b.disabled=true;b.textContent='Creating order...';
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_code:code})});
-  const d=await r.json();if(!r.ok)throw Error(d.error||'خطا در ثبت سفارش');
+  const d=await r.json();if(!r.ok)throw Error(d.error||'Order creation failed');
   out.hidden=false;out.innerHTML='';
-  const p=document.createElement('p');p.textContent='سفارش: '+d.order_id;out.append(p);
-  const a=document.createElement('p');a.textContent='مبلغ دقیق: '+d.amount_eth+' ETH';out.append(a);
-  const addr=document.createElement('p');addr.textContent='آدرس دریافت: '+d.receiving_address;out.append(addr);
-  const copy=document.createElement('button');copy.type='button';copy.textContent='کپی آدرس';copy.onclick=()=>navigator.clipboard.writeText(d.receiving_address);out.append(copy);
-  const note=document.createElement('p');note.textContent='پس از ارسال مبلغ دقیق، هش تراکنش را وارد کنید. تأیید فقط پس از بررسی خودکار شبکه و تعداد تأییدهای لازم انجام می‌شود.';out.append(note);
-  const input=document.createElement('input');input.placeholder='هش تراکنش 0x...';input.id='txHash';out.append(input);
-  const send=document.createElement('button');send.type='button';send.textContent='بررسی و ثبت پرداخت';out.append(send);
+  const p=document.createElement('p');p.textContent='Order: '+d.order_id;out.append(p);
+  const a=document.createElement('p');a.textContent='Exact amount: '+d.amount_eth+' ETH';out.append(a);
+  const addr=document.createElement('p');addr.textContent='Receiving address: '+d.receiving_address;out.append(addr);
+  const copy=document.createElement('button');copy.type='button';copy.textContent='Copy Address';copy.onclick=()=>navigator.clipboard.writeText(d.receiving_address);out.append(copy);
+  const note=document.createElement('p');note.textContent='After sending the exact amount, enter the transaction hash. Payment is confirmed only after automatic network verification and the required confirmations.';out.append(note);
+  const input=document.createElement('input');input.placeholder='Transaction hash 0x...';input.id='txHash';out.append(input);
+  const send=document.createElement('button');send.type='button';send.textContent='Verify and Submit Payment';out.append(send);
   const msg=document.createElement('p');out.append(msg);
-  send.onclick=async()=>{send.disabled=true;msg.textContent='در حال بررسی شبکه...';
+  send.onclick=async()=>{send.disabled=true;msg.textContent='Verifying on the network...';
    try{const pr=await fetch('/api/orders/'+d.order_id+'/payment',{method:'POST',headers:{'Content-Type':'application/json','X-Order-Token':d.customer_token},body:JSON.stringify({tx_hash:input.value.trim()})});
-    const pd=await pr.json();msg.textContent=pd.message||pd.error||'نتیجه نامشخص';
+    const pd=await pr.json();msg.textContent=pd.message||pd.error||'Unknown result';
    }catch(err){msg.textContent=err.message}finally{send.disabled=false}
   };
  }catch(err){out.hidden=false;out.textContent=err.message}
- finally{b.disabled=false;b.textContent='ایجاد سفارش'}
+ finally{b.disabled=false;b.textContent='Create Order'}
 });
 </script></main></html>
 """
 
 ADMIN_PAGE = r"""
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدیریت Payman</title><style>
-body{font-family:Tahoma,Arial;background:#f4f6f8;padding:20px;color:#18202a}
+<title>Payman Admin</title><style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;padding:20px;color:#18202a}
 main{max-width:1000px;margin:auto}input,textarea,select,button{font:inherit;padding:9px;margin:5px;border:1px solid #ccd3dc;border-radius:6px}
 .card{background:white;padding:15px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
 button{cursor:pointer} .wide{width:95%}
-</style><main><h2>مدیریت سفارش‌های Payman</h2>
-<p>کلید مدیریت را وارد کنید. کلید فقط در حافظه همین صفحه نگهداری می‌شود.</p>
-<input id="key" type="password" placeholder="کلید مدیریت" class="wide">
-<button onclick="loadOrders()">ورود و بارگذاری سفارش‌ها</button><div id="orders"></div></main>
+</style><main><h2>Payman Order Management</h2>
+<p>Enter your admin key. It is kept only in this page session.</p>
+<input id="key" type="password" placeholder="Admin key" class="wide">
+<button onclick="loadOrders()">Sign In and Load Orders</button><div id="orders"></div></main>
 <script>
 async function loadOrders(){
- const key=document.getElementById('key').value,box=document.getElementById('orders');box.textContent='در حال بارگذاری...';
- try{const r=await fetch('/admin/api/orders',{headers:{'X-Admin-Key':key}});const data=await r.json();if(!r.ok)throw Error(data.error||'خطا');
+ const key=document.getElementById('key').value,box=document.getElementById('orders');box.textContent='Loading...';
+ try{const r=await fetch('/admin/api/orders',{headers:{'X-Admin-Key':key}});const data=await r.json();if(!r.ok)throw Error(data.error||'Error');
  box.innerHTML='';data.forEach(o=>{
   const card=document.createElement('section');card.className='card';
   const title=document.createElement('h3');title.textContent=o.product_name+' | '+o.amount_wei+' wei';card.append(title);
-  const info=document.createElement('p');info.textContent='شناسه: '+o.id+' | وضعیت: '+o.status+' | زمان: '+o.created_at;card.append(info);
-  const tx=document.createElement('p');tx.textContent='تراکنش: '+(o.tx_hash||'ثبت نشده');card.append(tx);
-  const assigned=document.createElement('input');assigned.placeholder='مسئول اجرا';assigned.value=o.assigned_to||'';card.append(assigned);
-  const report=document.createElement('textarea');report.placeholder='گزارش تحویل';report.value=o.delivery_result||'';report.className='wide';card.append(report);
+  const info=document.createElement('p');info.textContent='ID: '+o.id+' | Status: '+o.status+' | Time: '+o.created_at;card.append(info);
+  const tx=document.createElement('p');tx.textContent='Transaction: '+(o.tx_hash||'Not submitted');card.append(tx);
+  const assigned=document.createElement('input');assigned.placeholder='Assigned to';assigned.value=o.assigned_to||'';card.append(assigned);
+  const report=document.createElement('textarea');report.placeholder='Delivery report';report.value=o.delivery_result||'';report.className='wide';card.append(report);
   const status=document.createElement('select');['pending_payment','paid','processing','completed','cancelled'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;status.append(op)});status.value=o.status;card.append(status);
-  const save=document.createElement('button');save.textContent='ذخیره تغییرات';save.onclick=async()=>{
+  const save=document.createElement('button');save.textContent='Save Changes';save.onclick=async()=>{
    const u=await fetch('/admin/api/orders/'+o.id,{method:'PATCH',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify({status:status.value,assigned_to:assigned.value,delivery_result:report.value})});
-   const d=await u.json();alert(u.ok?'ذخیره شد':(d.error||'خطا'));if(u.ok)loadOrders()
+   const d=await u.json();alert(u.ok?'Saved':(d.error||'Error'));if(u.ok)loadOrders()
   };card.append(save);box.append(card)
  });
  }catch(e){box.textContent=e.message}
@@ -373,7 +373,7 @@ def platform_directory():
         with open(os.path.join(os.path.dirname(__file__), "sites_catalog.json"), encoding="utf-8") as catalog_file:
             sites = json.load(catalog_file).get("sites", [])
     except (OSError, ValueError):
-        return jsonify(error="فهرست سایت‌ها در دسترس نیست."), 503
+        return jsonify(error="Site catalog is unavailable."), 503
     return render_template_string(PLATFORM_PAGE, sites=sites, total=len(sites))
 
 
@@ -383,43 +383,43 @@ def platform_site(slug):
         with open(os.path.join(os.path.dirname(__file__), "sites_catalog.json"), encoding="utf-8") as catalog_file:
             sites = json.load(catalog_file).get("sites", [])
     except (OSError, ValueError):
-        return jsonify(error="فهرست سایت‌ها در دسترس نیست."), 503
+        return jsonify(error="Site catalog is unavailable."), 503
     site = next((item for item in sites if item.get("slug") == slug), None)
     if not site:
-        return jsonify(error="این سایت در فهرست وجود ندارد."), 404
+        return jsonify(error="This site was not found in the catalog."), 404
     return render_template_string(SITE_PAGE, site=site)
 
 
 PLATFORM_PAGE = r"""
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Payman | پلتفرم چندسایته</title>
+<title>Payman | Multi-Site Platform</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f3f5f8;color:#172033;margin:0;padding:22px}
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f5f8;color:#172033;margin:0;padding:22px}
 main{max-width:1100px;margin:auto}header,.site{background:#fff;border:1px solid #e0e5ec;border-radius:12px;padding:18px}
 header{margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .site a{color:#1457a6;text-decoration:none;font-weight:bold}.meta{color:#657184;font-size:13px}
-</style><main><header><h1>Payman</h1><h2>پلتفرم مرکزی کسب‌وکارهای آنلاین</h2>
-<p>فهرست ایده‌ها و برندهای قابل راه‌اندازی: {{total}} سایت در یک زیرساخت مشترک.</p>
-<p class="meta">پرداخت فقط برای خدماتی فعال می‌شود که آماده ارائه و دارای شرایط تحویل مشخص باشند.</p></header>
+</style><main><header><h1>Payman</h1><h2>Central Platform for Online Businesses</h2>
+<p>Directory of planned brands and services: {{total}} sites on one shared infrastructure.</p>
+<p class="meta">Payments are enabled only for services that are ready to deliver under defined terms.</p></header>
 <div class="grid">{% for site in sites %}<section class="site">
 <div class="meta">#{{site.id}} · {{site.category}}</div><h3><a href="/sites/{{site.slug}}">{{site.name}}</a></h3>
-<p>{{site.description}}</p><div class="meta">مرحله: در برنامه راه‌اندازی</div>
+<p>{{site.description}}</p><div class="meta">Stage: Planned</div>
 </section>{% endfor %}</div></main></html>
 """
 
 
 SITE_PAGE = r"""
-<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{site.name}} | Payman</title>
-<style>body{font-family:Tahoma,Arial;background:#f3f5f8;padding:24px;color:#172033}
+<style>body{font-family:Arial,Helvetica,sans-serif;background:#f3f5f8;padding:24px;color:#172033}
 main{max-width:650px;margin:8vh auto;background:white;padding:26px;border-radius:14px}
 a{color:#1457a6}small{color:#657184}</style><main>
-<p><a href="/platform">بازگشت به فهرست Payman</a></p><h1>{{site.name}}</h1>
-<p>{{site.description}}</p><p>این برند در فهرست راه‌اندازی Payman ثبت شده است.</p>
-<p><strong>وضعیت: هنوز آماده فروش و دریافت وجه نیست.</strong></p>
-<small>تا زمان آماده‌شدن خدمت، تیم اجرا و شرایط تحویل، پرداختی دریافت نمی‌شود.</small>
+<p><a href="/platform">Back to Payman Directory</a></p><h1>{{site.name}}</h1>
+<p>{{site.description}}</p><p>This brand is listed in the Payman launch directory.</p>
+<p><strong>Status: هنوز آماده فروش و دریافت وجه نیست.</strong></p>
+<small>Payments will not be accepted until the service, delivery team, and fulfillment terms are ready.</small>
 </main></html>
 """
 
