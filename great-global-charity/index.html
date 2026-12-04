@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<title>GREAT GLOBAL CHARITY</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1714;--panel:#142820;--line:#315244;--green:#a8e0bd;--muted:#b7c9bf}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#244b39 0%,var(--bg) 68%);color:#f4faf6;font:16px/1.65 Arial,sans-serif}
+main{width:min(100%,700px);text-align:center}.eyebrow{font-size:12px;letter-spacing:.25em;color:var(--green)}h1{font-size:clamp(34px,8vw,58px);line-height:1.12;letter-spacing:.04em;margin:16px 0}p{color:var(--muted)}.panel{margin-top:30px;padding:clamp(22px,5vw,38px);background:linear-gradient(145deg,#193428,#102019);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 80px #0008}.minimum{font-size:clamp(30px,7vw,44px);font-weight:800;color:var(--green);margin:8px 0}.label{margin:26px 0 10px;font-size:13px;letter-spacing:.12em;color:#e0eee5}.address{overflow-wrap:anywhere;padding:16px;background:#0b1712;border:1px solid #456b58;border-radius:12px;font:14px/1.7 ui-monospace,monospace}.copy{width:100%;margin-top:14px;padding:16px;border:0;border-radius:12px;background:var(--green);color:#10251a;font-size:16px;font-weight:800;cursor:pointer}.note{font-size:12px;line-height:1.65;max-width:590px;margin:22px auto 0;color:#9eb3a6}footer{margin-top:24px;font-size:11px;color:#789284}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">GIVING · COMPASSION · GLOBAL COMMUNITY</div>
+<h1>GREAT GLOBAL CHARITY</h1>
+<p>A simple way to contribute. Give what you can, according to your means.</p>
+<section class="panel">
+<div class="label">SUGGESTED MINIMUM CONTRIBUTION</div>
+<div class="minimum">0.01 ETH</div>
+<p>Contribute from 0.01 ETH upward, according to your generosity.</p>
+<div class="label">ETHEREUM DONATION ADDRESS</div>
+<div class="address" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div>
+<button class="copy" id="copyBtn" type="button">COPY DONATION ADDRESS</button>
+<p id="status" aria-live="polite"></p>
+</section>
+<p class="note">Before contributing, independently verify this address and understand that blockchain transfers are generally irreversible. This page does not claim tax-deductible status or represent a registered charitable organization. No donation receipt or allocation report is implied unless separately provided by the project operator.</p>
+<footer>GREAT GLOBAL CHARITY · Donation information</footer>
+</main>
+<script>
+const address=document.getElementById('wallet').textContent.trim();
+const button=document.getElementById('copyBtn');
+const status=document.getElementById('status');
+button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(address);button.textContent='COPIED';status.textContent='Donation address copied.';setTimeout(()=>{button.textContent='COPY DONATION ADDRESS';status.textContent=''},2200)}catch(e){status.textContent='Copy unavailable. Press and hold the address to copy it.'}});
+</script>
+</body>
+</html>
