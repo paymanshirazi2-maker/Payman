@@ -4,35 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<title>STARGATE PRO</title>
+<title>STARGATE PRO — Quick & Easy Purchase</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263550;--gold:#e8c879;--muted:#aab6c9}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1a2a46 0%,var(--bg) 62%);color:#f5f7fb;font:16px/1.6 Arial,sans-serif;display:grid;place-items:center;padding:24px}
-main{width:min(100%,680px);text-align:center}.eyebrow{letter-spacing:.28em;color:var(--gold);font-size:12px}h1{font-size:clamp(38px,9vw,66px);letter-spacing:.08em;margin:12px 0 4px}p{color:var(--muted);margin:8px 0 24px}.panel{background:linear-gradient(145deg,#141f33,#0d1524);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,38px);box-shadow:0 24px 80px #0008}.price{font-size:clamp(28px,6vw,42px);color:var(--gold);font-weight:700;margin:14px 0 4px}.sub{font-size:14px;color:var(--muted)}.address-label{margin:30px 0 10px;color:#dce4f2;font-size:13px;letter-spacing:.12em}.address{overflow-wrap:anywhere;background:#080e19;border:1px solid #34445f;border-radius:12px;padding:16px;font:14px/1.7 ui-monospace,monospace;color:#fff}.copy{margin-top:14px;width:100%;border:0;border-radius:12px;padding:16px 20px;background:var(--gold);color:#111827;font-weight:800;font-size:16px;cursor:pointer}.copy:active{transform:scale(.99)}.note{font-size:12px;line-height:1.6;margin:22px auto 0;max-width:560px;color:#8492a8}footer{margin-top:22px;color:#64738a;font-size:11px}
+main{width:min(100%,640px);text-align:center}.eyebrow{letter-spacing:.24em;color:var(--gold);font-size:12px}h1{font-size:clamp(34px,8vw,58px);letter-spacing:.07em;margin:12px 0 4px}h2{font-size:clamp(18px,4vw,25px);font-weight:500;color:var(--gold);margin:0 0 30px}.panel{background:linear-gradient(145deg,#141f33,#0d1524);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,38px);box-shadow:0 24px 80px #0008}.label{color:#dce4f2;font-size:13px;letter-spacing:.12em;margin-bottom:12px}.address{overflow-wrap:anywhere;background:#080e19;border:1px solid #34445f;border-radius:12px;padding:16px;font:14px/1.7 ui-monospace,monospace;color:#fff}.copy{margin-top:14px;width:100%;border:0;border-radius:12px;padding:17px 20px;background:var(--gold);color:#111827;font-weight:800;font-size:16px;cursor:pointer}.copy:active{transform:scale(.99)}.status{min-height:24px;margin-top:10px;color:#b9c6d9;font-size:13px}.fine{font-size:12px;line-height:1.6;margin:20px auto 0;max-width:520px;color:#8492a8}
 </style>
 </head>
 <body>
 <main>
-<div class="eyebrow">PRIVATE PROJECT</div>
-<h1>STARGATE PRO</h1>
-<p>Project participation information</p>
-<section class="panel" aria-label="Share information">
-<div class="sub">INDICATIVE SHARE PRICE</div>
-<div class="price">1 ETH</div>
-<div class="sub">Per share · 1,000 shares proposed</div>
-<div class="address-label">ETHEREUM WALLET ADDRESS</div>
+<div class="eyebrow">STARGATE PRO</div>
+<h1>QUICK &amp; EASY</h1>
+<h2>Purchase</h2>
+<section class="panel" aria-label="Ethereum wallet">
+<div class="label">ETHEREUM WALLET ADDRESS</div>
 <div class="address" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div>
-<button class="copy" id="copyBtn" type="button">COPY WALLET ADDRESS</button>
-<div class="note" id="status" aria-live="polite"></div>
+<button class="copy" id="copyBtn" type="button">COPY ETHEREUM ADDRESS</button>
+<div class="status" id="status" aria-live="polite"></div>
 </section>
-<p class="note">Participation and any profit-sharing rights are subject to separate written terms. No return is guaranteed. Sending ETH to this address alone does not confirm a share purchase or establish ownership. Verify all terms and the recipient independently before sending funds.</p>
-<footer>STARGATE PRO · Independent project · Not affiliated with OpenAI or its Stargate infrastructure initiative.</footer>
+<p class="fine">Copying this address does not submit a transaction or confirm a share purchase. Share rights and purchase terms must be documented separately. No investment return is guaranteed.</p>
 </main>
 <script>
 const address=document.getElementById('wallet').textContent.trim();
 const button=document.getElementById('copyBtn');
 const status=document.getElementById('status');
-button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(address);button.textContent='COPIED';status.textContent='Wallet address copied.';setTimeout(()=>{button.textContent='COPY WALLET ADDRESS';status.textContent=''},2200)}catch(e){status.textContent='Copy unavailable. Press and hold the address to copy it.'}});
+button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(address);button.textContent='COPIED';status.textContent='Ethereum address copied.';setTimeout(()=>{button.textContent='COPY ETHEREUM ADDRESS';status.textContent=''},2200)}catch(e){status.textContent='Copy unavailable. Press and hold the address to copy it.'}});
 </script>
 </body>
 </html>
