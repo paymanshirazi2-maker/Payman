@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Annual Purchase & Sale Bond — project information and wallet address.">
+<title>Annual Purchase & Sale Bond</title>
+<style>
+:root{color-scheme:dark;--gold:#d8b56b;--muted:#a9a39a}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3b3020 0,#111 48%,#090909 100%);color:#f5f0e7;font:16px/1.6 Inter,Arial,sans-serif;min-height:100vh}
+main{width:min(920px,92%);margin:0 auto;padding:54px 0 36px}
+header{text-align:center;margin-bottom:36px}.eyebrow{letter-spacing:.28em;color:var(--gold);font-size:12px;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-weight:500;line-height:1.12;font-size:clamp(34px,6vw,58px);margin:16px 0}
+.lead{color:#c9c1b4;max-width:650px;margin:auto}
+.panel{border:1px solid #6c5735;border-radius:18px;background:linear-gradient(145deg,rgba(37,32,24,.96),rgba(17,17,17,.96));padding:clamp(22px,5vw,42px);box-shadow:0 20px 70px #0008}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:26px 0}
+.stat{padding:18px;border:1px solid #51432d;border-radius:12px;background:#ffffff06}.label{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}.value{font:30px Georgia,serif;color:var(--gold);margin-top:5px}
+h2{font:25px Georgia,serif;color:var(--gold);margin:28px 0 8px}
+.wallet{overflow-wrap:anywhere;background:#080808;border:1px solid #625033;border-radius:10px;padding:17px;color:#f2dfb6;font:14px/1.8 ui-monospace,monospace}
+button{border:0;border-radius:9px;padding:14px 20px;background:linear-gradient(110deg,#b38b45,#f0d18a);color:#17120a;font-weight:800;letter-spacing:.08em;cursor:pointer;width:100%;margin-top:12px}
+button:focus-visible{outline:3px solid white;outline-offset:3px}.notice{font-size:13px;color:#b9b1a5;margin-top:22px;border-top:1px solid #55462f;padding-top:18px}
+.calc{display:flex;gap:10px;margin-top:12px}.calc input{min-width:0;flex:1;background:#090909;color:#fff;border:1px solid #625033;border-radius:9px;padding:13px;font-size:16px}
+.result{color:var(--gold);margin-top:10px;font-size:14px}
+footer{text-align:center;color:#81796d;font-size:12px;margin-top:28px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.calc{flex-direction:column}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">Private Project Information</div><h1>Annual Purchase<br>&amp; Sale Bond</h1><p class="lead">Project information, participation threshold and official wallet address.</p></header>
+<section class="panel">
+<div class="grid">
+<div class="stat"><div class="label">Minimum participation</div><div class="value">1 ETH</div></div>
+<div class="stat"><div class="label">Stated annual return target</div><div class="value">100%</div></div>
+</div>
+<h2>Return Calculator</h2><p class="lead" style="text-align:left;margin:0">Illustrative calculation only. It is not a promise or guarantee of profit.</p>
+<div class="calc"><input id="amount" type="number" min="1" step="0.01" value="1" aria-label="Amount in ETH"><button style="width:auto;margin:0" id="calc">CALCULATE</button></div>
+<div class="result" id="result" aria-live="polite">At a hypothetical 100% return, 1 ETH would result in 2 ETH total before fees and subject to risk.</div>
+<h2>Official Wallet Address</h2><div class="wallet" id="wallet">0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868</div>
+<button id="copy">COPY WALLET ADDRESS</button>
+<p class="notice"><strong>Important risk notice:</strong> The 100% figure is a stated target for illustration, not a guaranteed or assured return. No investment should be made based solely on this page. Participation terms, issuer identity, legal documentation, payment and redemption conditions, fees, and risks must be independently verified before any transfer. Sending cryptocurrency may be irreversible. This website does not itself issue a bond, establish ownership, or confirm receipt of funds.</p>
+</section>
+<footer>Independent project information page · Verify all terms before transferring funds.</footer>
+</main>
+<script>
+const amount=document.getElementById('amount'), result=document.getElementById('result');
+document.getElementById('calc').addEventListener('click',()=>{const n=Number(amount.value);if(!Number.isFinite(n)||n<1){result.textContent='Minimum illustrative amount: 1 ETH.';return;}result.textContent='At a hypothetical 100% return, '+n.toLocaleString('en-US')+' ETH would result in '+(n*2).toLocaleString('en-US')+' ETH total before fees and subject to risk.';});
+document.getElementById('copy').addEventListener('click',async()=>{const address=document.getElementById('wallet').textContent.trim();const b=document.getElementById('copy');try{await navigator.clipboard.writeText(address);b.textContent='ADDRESS COPIED';}catch(e){const t=document.createElement('textarea');t.value=address;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();b.textContent='ADDRESS COPIED';}setTimeout(()=>b.textContent='COPY WALLET ADDRESS',2200);});
+</script></body></html>
