@@ -76,7 +76,7 @@ document.getElementById('requestForm').addEventListener('submit',async e=>{
  try{const r=await fetch('/api/agent-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
  agent_id:document.getElementById('agent').value,name:document.getElementById('name').value.trim(),
  email:document.getElementById('email').value.trim(),brief:document.getElementById('brief').value.trim()
- })});const d=await r.json();if(!r.ok)throw Error(d.error||'ثبت درخواست Nameوفق بود');
+ })});const d=await r.json();if(!r.ok)throw Error(d.error||'Request submission failed');
  msg.textContent='Request submitted. Tracking ID: '+d.request_id;e.target.reset();
  }catch(err){msg.textContent=err.message}finally{b.disabled=false}
 });
