@@ -7,7 +7,6 @@ and AES-128-CTR. No network access; never prints or uploads secret material.
 from __future__ import annotations
 
 import argparse
-import getpass
 import hashlib
 import hmac
 import json
@@ -20,7 +19,7 @@ try:
     from Crypto.Cipher import AES
     from eth_hash.auto import keccak
     from eth_keys import keys
-from eth_keys.constants import SECPK1_N
+    from eth_keys.constants import SECPK1_N
 except ImportError:
     print("Install: pip install pycryptodome eth-hash[pycryptodome] eth-keys", file=sys.stderr)
     raise SystemExit(2)
