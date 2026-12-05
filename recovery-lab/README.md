@@ -222,3 +222,26 @@ python recovery_console.py history
 ```
 
 It writes `address-history.json`, `address-history.csv` and `address-history.md` in the current directory. Override the address and output names with `--address`, `--json-out`, `--csv-out` and `--markdown-out`. The API key remains in the local environment and is not written to reports.
+
+
+## Payman Evidence Ledger — tamper-evident forensic acquisition
+
+`evidence_ledger.py` adds a reproducible, local-only evidence acquisition layer. It scans explicitly selected folders, fingerprints files with SHA-256, identifies Ethereum presale and Web3 v3 wallet metadata, detects byte-identical copies, and traverses ZIP/TAR archives within strict file, byte, member and nesting limits. It creates:
+- `evidence-report.json` — machine-readable inventory and correlation data.
+- `evidence-ledger.json` — hash-chained acquisition events.
+- `evidence.csv` — spreadsheet-friendly evidence index.
+- `evidence-report.html` — standalone review dashboard.
+
+Run a scan:
+
+```bash
+python evidence_ledger.py scan /path/to/owner-authorized-backups --out-dir evidence-output
+```
+
+Verify that the ledger has not been altered:
+
+```bash
+python evidence_ledger.py verify evidence-output/evidence-ledger.json
+```
+
+The ledger is tamper-evident, not a digital signature or proof of who acquired the evidence. Preserve the original media, record acquisition details independently, and store a copy of the resulting ledger in a separate trusted location. The scanner exports metadata and hashes only; wallet contents, encrypted seed blobs, passwords, seed phrases and private keys are never included. SHA-256 matching establishes byte identity, not ownership or authenticity. Python 3.10+; standard library only.
