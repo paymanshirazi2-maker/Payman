@@ -20,6 +20,7 @@ try:
     from Crypto.Cipher import AES
     from eth_hash.auto import keccak
     from eth_keys import keys
+from eth_keys.constants import SECPK1_N
 except ImportError:
     print("Install: pip install pycryptodome eth-hash[pycryptodome] eth-keys", file=sys.stderr)
     raise SystemExit(2)
@@ -112,7 +113,7 @@ def decrypt_candidate(password: bytes, crypto: dict, params: dict,
     if not hmac.compare_digest(actual_mac, claimed_mac):
         return None
     private_key = AES.new(derived[:16], AES.MODE_CTR, nonce=b"", initial_value=int.from_bytes(iv, "big")).decrypt(ciphertext)
-    if len(private_key) != 32 or not 0 < int.from_bytes(private_key, "big") < keys.constants.SECPK1_N:
+    if len(private_key) != 32 or not 0 < int.from_bytes(private_key, "big") < SECPK1_N:
         return None
     address = keys.PrivateKey(private_key).public_key.to_canonical_address().hex()
     if expected is not None and address != expected:
