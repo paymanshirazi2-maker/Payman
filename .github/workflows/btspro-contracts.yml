@@ -1,0 +1,31 @@
+name: BTSPro contract checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "btspro/**"
+      - ".github/workflows/btspro-contracts.yml"
+  pull_request:
+    paths:
+      - "btspro/**"
+      - ".github/workflows/btspro-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: btspro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run compile
+      - run: npm test
