@@ -60,3 +60,6 @@ python keystore_v3_recover.py /secure/path/UTC--wallet.json /secure/path/candida
 The program verifies the keystore MAC and, when present, the embedded address before writing a recovered key to a new local file with mode 0600. It has no network access. Never put wallet backups, candidate passwords, or recovered keys in this repository.
 
 The implementation is covered by the published Web3 Secret Storage v3 PBKDF2 test vector. Install the same dependencies listed above.
+
+
+Automated syntax checks and offline unit tests run through GitHub Actions on changes to this directory.
