@@ -60,6 +60,13 @@ class RecoveryConsoleTests(unittest.TestCase):
         self.assertEqual(args.command, "once")
         self.assertEqual(args.interval, 60)
 
+    def test_parser_exposes_public_history_command(self):
+        parser = recovery_console.build_parser()
+        args = parser.parse_args(["history", "--max-pages", "5"])
+        self.assertEqual(args.command, "history")
+        self.assertEqual(args.max_pages, 5)
+        self.assertEqual(args.address, "0x2B6eD29A95753C3Ad948348e3e7b1A251080Ffb9")
+
 
 if __name__ == "__main__":
     unittest.main()
