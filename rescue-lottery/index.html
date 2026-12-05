@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rescue Lottery</title>
+<meta name="description" content="Rescue Lottery — transparent information about a proposed USDT entry.">
+<meta name="theme-color" content="#101b2c">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121f33;--line:#263954;--text:#eef4ff;--muted:#a9bad1;--gold:#f2c66d;--green:#57d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 0%,#1a3150 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(980px,92%);margin:auto}.top{padding:24px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{font-weight:850;letter-spacing:.08em}.pill{border:1px solid #5a4a2c;color:var(--gold);padding:5px 12px;border-radius:99px;font-size:12px}
+.hero{padding:72px 0 42px;text-align:center}.eyebrow{color:var(--green);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.04;margin:16px 0}.lead{max-width:660px;margin:18px auto;color:var(--muted);font-size:18px}
+.card{background:linear-gradient(145deg,#172840,#101a2b);border:1px solid var(--line);border-radius:22px;padding:26px;margin:22px 0;box-shadow:0 20px 60px #0003}
+.price{font-size:42px;font-weight:850;color:var(--gold);margin:8px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.stat{background:#0d1828;border:1px solid var(--line);padding:16px;border-radius:14px}.stat small{display:block;color:var(--muted);margin-bottom:5px}
+.address{overflow-wrap:anywhere;background:#0b1524;border:1px dashed #49617e;border-radius:12px;padding:14px;font:14px/1.7 ui-monospace,monospace}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:750;background:var(--gold);color:#182234;cursor:pointer}button:focus{outline:2px solid white;outline-offset:3px}
+.notice{border-left:4px solid var(--gold);background:#2b261b;padding:16px;border-radius:8px;color:#f6e8c8}
+footer{padding:32px 0 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:42px}
+a{color:var(--green)}.center{text-align:center}
+@media(max-width:600px){.hero{padding-top:48px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<header class="wrap top"><div class="brand">RESCUE <span style="color:var(--gold)">LOTTERY</span></div><span class="pill">PRE-LAUNCH</span></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">A chance to make a difference</div><h1>Rescue Lottery</h1><p class="lead">A proposed lottery project with a simple entry price and transparent payment details. Participation is not open yet.</p></section>
+<section class="card center"><div class="muted">Proposed price per chance</div><div class="price">$10 USD</div><p class="muted">USDT equivalent · BNB Smart Chain (BEP20)</p><div class="grid">
+<div class="stat"><small>Entry price</small><strong>10 USDT</strong></div><div class="stat"><small>Maximum deposit per transfer</small><strong>10 USDT</strong></div><div class="stat"><small>Network</small><strong>BEP20 · BSC</strong></div>
+</div></section>
+<section class="card"><h2>Payment address</h2><p class="muted">The address below is provided for identification only. Do not send funds while participation is closed.</p><div class="address" id="wallet">0x2cfa7d8b09b311fa0a9fa9911c15f7773fc75b87</div><p style="margin-top:14px"><button type="button" id="copy">Copy address</button> <a style="margin-left:12px" href="https://bscscan.com/address/0x2cfa7d8b09b311fa0a9fa9911c15f7773fc75b87" target="_blank" rel="noopener">View on BscScan ↗</a></p></section>
+<section class="card"><h2>Before participation opens</h2><div class="notice"><strong>Important:</strong> Ticket sales, payment acceptance, entry registration and drawing are currently disabled. Sending USDT does not create an entry and does not guarantee a refund.</div><ul class="muted"><li>Official rules, eligibility and jurisdictional availability must be published.</li><li>The prize, draw date, odds, selection method and beneficiary must be disclosed before sales begin.</li><li>Any required lottery/gambling licence and age-verification process must be confirmed.</li><li>Payments must not be accepted until these conditions and a verifiable entry process are in place.</li></ul></section>
+</main>
+<footer><div class="wrap">© <span id="year"></span> Rescue Lottery. This website is an informational pre-launch page and is not an offer to participate in a lottery. No affiliation with any government or rescue organization is implied.</div></footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('copy').addEventListener('click',async()=>{const b=document.getElementById('copy');try{await navigator.clipboard.writeText(document.getElementById('wallet').textContent.trim());b.textContent='Copied';}catch(e){b.textContent='Copy unavailable';}});
+</script>
+</body></html>
