@@ -76,3 +76,38 @@ Run `python wallet_inventory.py /path/to/your/local/wallet-backups` to recursive
 3. For a legacy presale file, use `presale_wallet_inspect.py`, then `presale_wallet_recover.py`.
 4. For a standard UTC/Web3 v3 JSON file, use `keystore_v3_recover.py`.
 5. Keep all backup files, password candidates and recovered keys off GitHub and off third-party services.
+
+
+## 24/7 local supervisor (Android / Linux / PC)
+
+`continuous_worker.py` is a long-running local supervisor. It checks a local folder for wallet JSON backups, tests only the explicit password candidates in a local text file, records a checkpoint per wallet, and repeats on a timer. It supports both legacy presale backups and standard Web3 v3 keystores. No wallet, password, or recovered key is sent to GitHub or any server.
+
+### Setup
+
+Install Python 3.10+ and the dependencies:
+
+```bash
+python -m pip install pycryptodome "eth-hash[pycryptodome]" eth-keys
+```
+
+Create these local paths (never commit them):
+- `wallet-backups/` — copies of wallet backup JSON files supplied by the wallet owner.
+- `password-candidates.txt` — one genuinely remembered candidate per line.
+- `recovered/` — private output folder; recovered keys are written with owner-only permissions.
+- `recovery-state.json` — local progress state.
+
+Start continuous mode:
+
+```bash
+python continuous_worker.py --wallet-dir wallet-backups --candidates password-candidates.txt --out-dir recovered --state recovery-state.json --interval 60
+```
+
+One-time test:
+
+```bash
+python continuous_worker.py --once
+```
+
+On Android, use Termux, keep the device charging, and run `termux-wake-lock` before starting the worker. Android may still stop background processes; continuous uptime requires keeping the process alive and disabling battery optimization for Termux. This is local processing, not a cloud service.
+
+Important: the worker does not invent passwords or brute-force random private keys. It only checks owner-provided password candidates against an owner-provided encrypted backup. Without those inputs it reports that it is waiting; it cannot recover a private key from a public address alone.
