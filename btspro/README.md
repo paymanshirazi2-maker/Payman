@@ -4,12 +4,11 @@
 - Token: BTSPro (symbol: BTSPro)
 - Chain: BNB Smart Chain
 - Fixed supply: 21,000,000 BTSPro
-- Initial holder/treasury: wallet supplied by the project owner
+- Initial holder/treasury: `0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868`
 - Retained by treasury after sale funding: 1,000,000 BTSPro
 - Sale inventory: 20,000,000 BTSPro
 - Intended sale price: 1 USDT for 1 BTSPro
 - Minimum purchase: 1 USDT
-- No mint function; supply cannot be increased.
 
 ## Important status
 The source code is not a deployed token. No token exists on-chain until the deployment transaction is signed and confirmed. The sale contract is not an exchange listing and does not guarantee a market price or liquidity. Do not advertise the token as live or accept payments until deployment, verification, and end-to-end testing are complete.
@@ -24,16 +23,15 @@ The sale contract assumes the selected USDT contract uses 18 decimals. Confirm t
 1. Install Node.js 20+.
 2. Run `npm install`.
 3. Create a local `.env` file (never commit it) with:
-   - `PRIVATE_KEY=` your wallet private key (keep it only on your own device)
-   - `TREASURY_ADDRESS=0x2cfa7d8b09b311fa0a9fa9911c15f7773fc75b87`
+   - `PRIVATE_KEY=` the private key for the treasury wallet above (keep it only on your own device; never send it in chat)
+   - `TREASURY_ADDRESS=0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868`
    - `USDT_ADDRESS=` verified USDT contract for the selected network
    - Optional `BSC_RPC_URL=`, `BSC_TESTNET_RPC_URL=`, `BSCSCAN_API_KEY=`
-4. First deploy and test on BSC testnet using testnet BNB and the correct testnet USDT contract:
-   `npm run deploy:testnet`
-5. Review the printed token and sale addresses and test purchases/refunds/edge cases on testnet. The current sale is a direct sale contract and has no refund function.
-6. Only after independent review, set the verified BSC mainnet USDT contract address and deploy:
-   `npm run deploy:bsc`
-7. Verify both contracts on BscScan and test a small purchase before public launch.
+4. The deployment script checks that the signing wallet exactly matches the configured treasury address.
+5. First deploy and test on BSC testnet using testnet BNB and the correct testnet USDT contract: `npm run deploy:testnet`.
+6. Review the printed token and sale addresses and test purchases and edge cases on testnet. The current sale contract has no refund function.
+7. Only after independent security review, set the verified BSC mainnet USDT contract address and deploy: `npm run deploy:bsc`.
+8. Verify both contracts on BscScan and test a small purchase before public launch.
 
 The deployment script deploys the token to the configured treasury, deploys the sale contract, approves exactly 20,000,000 tokens, and funds the sale contract. It checks that 1,000,000 tokens remain in the treasury and 20,000,000 are in sale inventory.
 
