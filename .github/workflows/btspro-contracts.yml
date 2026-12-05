@@ -26,11 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: btspro/package.json
       - name: Install dependencies including platform binaries
-        run: |
-          npm config set optional true
-          npm install --include=optional --no-audit --no-fund
+        run: npm install --include=optional --no-audit --no-fund
       - run: npm run compile
       - run: npm test
