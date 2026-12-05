@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spx-pro.onrender.com/sitemap.xml
