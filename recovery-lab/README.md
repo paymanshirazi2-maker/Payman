@@ -45,3 +45,18 @@ python presale_wallet_recover.py /secure/path/ethereum_wallet_backup.json /secur
 ```
 
 The program has no network code. It validates a candidate by deriving the Ethereum address and comparing it with the wallet's embedded address. On success it writes the private key only to a new local file created with owner-only permissions (0600); it never prints the key. Keep the wallet, candidate list, and recovered key off GitHub and all third-party services. Use only a wallet backup and password clues supplied by the wallet owner under written authorization.
+
+
+## Offline Web3 v3 keystore recovery
+
+`keystore_v3_recover.py` supports standard version-3 JSON keystores using scrypt or PBKDF2-HMAC-SHA256 with AES-128-CTR and Keccak MAC verification. It tests only password candidates explicitly provided in a local text file.
+
+Run:
+
+```bash
+python keystore_v3_recover.py /secure/path/UTC--wallet.json /secure/path/candidates.txt --out /secure/path/recovered-key.txt
+```
+
+The program verifies the keystore MAC and, when present, the embedded address before writing a recovered key to a new local file with mode 0600. It has no network access. Never put wallet backups, candidate passwords, or recovered keys in this repository.
+
+The implementation is covered by the published Web3 Secret Storage v3 PBKDF2 test vector. Install the same dependencies listed above.
