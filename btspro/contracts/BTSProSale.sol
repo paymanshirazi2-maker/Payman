@@ -47,7 +47,7 @@ contract BTSProSale {
 
     /// @notice Treasury must first approve this contract to spend the BTSPro amount.
     function fundSale(uint256 amount) external onlyTreasury {
-        require(amount > 0 && totalFunded() + amount <= SALE_CAP, "Sale cap exceeded");
+        require(amount > 0 && totalSold + totalFunded() + amount <= SALE_CAP, "Sale cap exceeded");
         require(token.transferFrom(treasury, address(this), amount), "Token funding failed");
         emit InventoryFunded(amount);
     }
