@@ -1,0 +1,23 @@
+name: BTSPro contracts
+on:
+  push:
+    paths:
+      - "btspro/**"
+  pull_request:
+    paths:
+      - "btspro/**"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: btspro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: btspro/package.json
+      - run: npm install
+      - run: npm test
