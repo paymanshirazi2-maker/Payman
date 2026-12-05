@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rescue-lottery.onrender.com/sitemap.xml
