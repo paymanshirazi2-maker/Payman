@@ -109,6 +109,14 @@ def hunt(args: argparse.Namespace) -> int:
                     [*(str(p.expanduser()) for p in args.paths), "--out", str(report)])
 
 
+def evidence(args: argparse.Namespace) -> int:
+    return run_tool("evidence_ledger.py", ["scan", *(str(p.expanduser()) for p in args.paths), "--out-dir", str(args.out_dir.expanduser())])
+
+
+def verify_evidence(args: argparse.Namespace) -> int:
+    return run_tool("evidence_ledger.py", ["verify", str(args.ledger.expanduser())])
+
+
 def history(args: argparse.Namespace) -> int:
     argv = ["--address", args.address, "--out", str(args.json_out),
             "--csv", str(args.csv_out), "--markdown", str(args.markdown_out),
@@ -160,6 +168,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("paths", nargs="+", type=Path)
     p.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     p.set_defaults(func=hunt)
+
+    p = sub.add_parser("evidence", help="Create a local tamper-evident evidence inventory")
+    p.add_argument("paths", nargs="+", type=Path)
+    p.add_argument("--out-dir", type=Path, default=Path("evidence-output"))
+    p.set_defaults(func=evidence)
+
+    p = sub.add_parser("verify-evidence", help="Verify the evidence hash chain")
+    p.add_argument("ledger", type=Path)
+    p.set_defaults(func=verify_evidence)
 
     p = sub.add_parser("history", help="Fetch public address history into JSON, CSV and Markdown")
     p.add_argument("--address", default="0x2B6eD29A95753C3Ad948348e3e7b1A251080Ffb9")
