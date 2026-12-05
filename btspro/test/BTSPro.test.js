@@ -39,4 +39,18 @@ describe("BTSPro and BTSProSale", function () {
     await expect(sale.connect(buyer).buy(ethers.parseUnits("0.5", 18)))
       .to.be.revertedWith("Minimum is 1 USDT");
   });
+
+  it("allows only treasury to pause and blocks purchases while paused", async function () {
+    const { treasury, buyer, usdt, sale } = await deployFixture();
+    await sale.connect(treasury).pause();
+    await usdt.connect(buyer).approve(await sale.getAddress(), ethers.parseUnits("1", 18));
+    await expect(sale.connect(buyer).buy(ethers.parseUnits("1", 18)))
+      .to.be.revertedWith("Sale paused");
+  });
+
+  it("rejects funding above the 20 million sale cap", async function () {
+    const { treasury, token, sale } = await deployFixture();
+    await token.connect(treasury).approve(await sale.getAddress(), 1);
+    await expect(sale.connect(treasury).fundSale(1)).to.be.revertedWith("Sale cap exceeded");
+  });
 });
