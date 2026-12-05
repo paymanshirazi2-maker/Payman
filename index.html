@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payman | پرداخت اتریوم</title>
+<meta name="description" content="درگاه دریافت پرداخت اتریوم برای خدمات Payman">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#293653;--text:#f4f7ff;--muted:#aab6ce;--accent:#8b9cff;--good:#70d6a1;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#25335c 0,transparent 45%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+main{max-width:760px;margin:6vh auto;padding:24px}.card{background:#151d32ee;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 20px 70px #0005}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 8px}p{color:var(--muted)}.tag{display:inline-block;color:var(--good);border:1px solid #37664f;padding:3px 12px;border-radius:30px;font-size:13px}
+.target{font-size:42px;font-weight:bold;direction:ltr;text-align:center;margin:14px 0;color:#fff}.label{font-size:13px;color:var(--muted);margin:18px 0 5px}
+.address{direction:ltr;word-break:break-all;background:#0b1224;border:1px solid var(--line);padding:14px;border-radius:12px;font:14px monospace}
+button,input{font:inherit;border-radius:12px;padding:13px;border:1px solid var(--line)}button{cursor:pointer;background:var(--accent);color:#10162b;font-weight:bold}button.secondary{background:#202c48;color:var(--text)}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row button{flex:1}.amount{width:100%;background:#0b1224;color:white;margin:8px 0}.notice{font-size:13px;border-right:3px solid var(--warn);padding:8px 12px;background:#302817;color:#f8dfaa;border-radius:8px}.status{margin-top:14px;min-height:28px;color:var(--good);overflow-wrap:anywhere}.small{font-size:12px;color:var(--muted)}a{color:#b8c5ff}
+</style></head>
+<body><main><section class="card">
+<span class="tag">درگاه دریافت Payman</span>
+<h1>پرداخت با اتریوم</h1>
+<p>برای پرداخت هزینه خدمات، شبکه Ethereum Mainnet را انتخاب و مبلغ را در کیف پول خود تأیید کنید.</p>
+<div class="label">هدف اعلام‌شده پروژه</div><div class="target">253 ETH</div>
+<div class="label">آدرس رسمی دریافت</div>
+<div class="address" id="wallet">0x1c1e669593DDC299E0389ac98850E3aB5fd91138</div>
+<div class="row"><button class="secondary" id="copy">کپی آدرس</button><button id="connect">اتصال کیف پول</button></div>
+<div class="label">مبلغ پرداخت (ETH)</div>
+<input class="amount" id="amount" type="number" min="0.000001" step="any" placeholder="مثلاً 0.01">
+<button id="pay" style="width:100%">ادامه و تأیید پرداخت در کیف پول</button>
+<div class="status" id="status" role="status">کیف پول هنوز متصل نیست.</div>
+<p class="notice">هیچ پرداختی بدون تأیید شما در کیف پول انجام نمی‌شود. قبل از امضا، شبکه و مبلغ را بررسی کنید. پرداخت فقط پس از تأیید شبکه ثبت می‌شود. هدف ۲۵۳ ETH تضمین فروش یا سود نیست.</p>
+<p class="small">این صفحه کلید خصوصی یا عبارت بازیابی درخواست نمی‌کند و هیچ‌یک را ذخیره نمی‌کند. پرداخت‌ها روی شبکه عمومی اتریوم قابل مشاهده‌اند.</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<script>
+const DEST='0x1c1e669593DDC299E0389ac98850E3aB5fd91138';
+let provider, signer;
+const statusEl=document.getElementById('status');
+function status(s){statusEl.textContent=s}
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(DEST);status('آدرس کپی شد.')}catch(e){status('کپی خودکار ممکن نیست؛ آدرس را دستی کپی کنید.')}};
+document.getElementById('connect').onclick=async()=>{try{if(!window.ethereum)throw Error('کیف پول سازگار مانند MetaMask در این مرورگر پیدا نشد.');provider=new ethers.BrowserProvider(window.ethereum);await provider.send('eth_requestAccounts',[]);const net=await provider.getNetwork();if(net.chainId!==1n)throw Error('شبکه کیف پول را روی Ethereum Mainnet قرار دهید.');signer=await provider.getSigner();status('متصل شد: '+await signer.getAddress());}catch(e){status(e.message||String(e));}};
+document.getElementById('pay').onclick=async()=>{try{if(!signer)throw Error('ابتدا کیف پول را متصل کنید.');const net=await provider.getNetwork();if(net.chainId!==1n)throw Error('شبکه باید Ethereum Mainnet باشد.');const raw=document.getElementById('amount').value;if(!raw||!Number.isFinite(Number(raw))||Number(raw)<=0)throw Error('مبلغ معتبر وارد کنید.');const value=ethers.parseEther(raw);const balance=await provider.getBalance(await signer.getAddress());const fee=await provider.getFeeData();const estimate=21000n*(fee.maxFeePerGas||fee.gasPrice||0n);if(balance<value+estimate)throw Error('موجودی برای مبلغ و کارمزد کافی نیست.');status('درخواست امضا در کیف پول باز می‌شود؛ جزئیات را بررسی کنید.');const tx=await signer.sendTransaction({to:DEST,value});status('تراکنش ارسال شد؛ در انتظار تأیید شبکه: '+tx.hash);const receipt=await tx.wait(1);if(receipt.status!==1)throw Error('تراکنش ناموفق بود.');status('پرداخت تأیید شد: '+tx.hash+' | مشاهده: https://etherscan.io/tx/'+tx.hash);}catch(e){status(e.shortMessage||e.message||String(e));}};
+</script></body></html>
