@@ -1,43 +1,43 @@
 # BTSPro (BEP-20)
 
 ## Intended configuration
-- Token: BTSPro (symbol: BTSPro)
-- Chain: BNB Smart Chain
+- Network: BNB Smart Chain mainnet (chain ID 56)
+- Gas asset: BNB
+- Token: BTSPro (symbol: BTSPro), 18 decimals
 - Fixed supply: 21,000,000 BTSPro
-- Initial holder/treasury: `0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868`
-- Retained by treasury after sale funding: 1,000,000 BTSPro
+- Treasury: `0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868`
+- Treasury allocation: 1,000,000 BTSPro
 - Sale inventory: 20,000,000 BTSPro
-- Intended sale price: 1 USDT for 1 BTSPro
+- Intended sale rate: 1 USDT for 1 BTSPro
 - Minimum purchase: 1 USDT
+- BNB Smart Chain USDT (Binance-Peg BSC-USD): `0x55d398326f99059fF775485246999027B3197955` (18 decimals)
 
-## Important status
-The source code is not a deployed token. No token exists on-chain until the deployment transaction is signed and confirmed. The sale contract is not an exchange listing and does not guarantee a market price or liquidity. Do not advertise the token as live or accept payments until deployment, verification, and end-to-end testing are complete.
+## Live status
+The website is published, but **the token and sale contracts have not been deployed**. No sale is active and no payment should be accepted. A displayed target rate is not a guaranteed market price or exchange listing.
 
 ## Contracts
-- `contracts/BTSPro.sol`: fixed-supply ERC-20/BEP-20-compatible token.
-- `contracts/BTSProSale.sol`: fixed-price USDT sale. It transfers USDT directly to the treasury and sends BTSPro to the buyer.
+- `contracts/BTSPro.sol`: fixed supply; all 21 million tokens are initially assigned to the treasury.
+- `contracts/BTSProSale.sol`: 1:1 fixed-rate sale; USDT is transferred directly to the treasury and BTSPro is delivered to the buyer. Treasury can pause and unpause sales.
 
-The sale contract assumes the selected USDT contract uses 18 decimals. Confirm the official token contract address and decimals for the chosen chain before deployment. Never use a token address copied from an unverified source.
+The sale constructor checks that both tokens report 18 decimals. The configured BSC USDT address is Binance-Peg BSC-USD, not an issuer-native Tether deployment. Verify the address and token metadata directly on BscScan/on-chain before deployment.
 
-## Deployment (operator must sign locally)
-1. Install Node.js 20+.
-2. Run `npm install`.
-3. Create a local `.env` file (never commit it) with:
-   - `PRIVATE_KEY=` the private key for the treasury wallet above (keep it only on your own device; never send it in chat)
+## Deployment requirements
+Deployment is not possible from the static website or GitHub Pages. It requires a local signer controlled by the treasury, BNB for gas, and an explicit wallet signature.
+
+1. Use Node.js 20+ and run `npm install`.
+2. Create a local `.env` file (never commit it) containing:
+   - `PRIVATE_KEY=` private key kept only on your own device; never send it in chat.
    - `TREASURY_ADDRESS=0x3144ab6a14cae3f7be60951f39fdf0d5fe9d0868`
-   - `USDT_ADDRESS=` verified USDT contract for the selected network
-   - Optional `BSC_RPC_URL=`, `BSC_TESTNET_RPC_URL=`, `BSCSCAN_API_KEY=`
-4. The deployment script checks that the signing wallet exactly matches the configured treasury address.
-5. First deploy and test on BSC testnet using testnet BNB and the correct testnet USDT contract: `npm run deploy:testnet`.
-6. Review the printed token and sale addresses and test purchases and edge cases on testnet. The current sale contract has no refund function.
-7. Only after independent security review, set the verified BSC mainnet USDT contract address and deploy: `npm run deploy:bsc`.
-8. Verify both contracts on BscScan and test a small purchase before public launch.
+   - `USDT_ADDRESS=0x55d398326f99059fF775485246999027B3197955`
+   - Optional `BSC_RPC_URL=` and `BSCSCAN_API_KEY=`
+3. Ensure the signer address exactly matches the treasury address and the wallet holds enough BNB for deployment and funding transactions.
+4. Run `npm test` and `npm run compile` locally before any deployment.
+5. Obtain an independent smart-contract security review. Unit tests are not an audit.
+6. Only after review, deploy on BNB Smart Chain mainnet with `npm run deploy:bsc`, verify both contracts on BscScan, and conduct a controlled end-to-end purchase before public launch.
 
-The deployment script deploys the token to the configured treasury, deploys the sale contract, approves exactly 20,000,000 tokens, and funds the sale contract. It checks that 1,000,000 tokens remain in the treasury and 20,000,000 are in sale inventory.
-
-## Security and commercial notes
-- Have the contracts independently audited before accepting public funds.
-- The sale contract has no pause, refund, or owner withdrawal function. A buyer's USDT is transferred directly to the treasury and cannot be refunded by this contract.
-- A fixed sale rate is not a guaranteed secondary-market price. A market price of $1 requires sufficient liquidity and market demand.
-- Confirm legal, tax, consumer-protection, and offering requirements in every target jurisdiction.
-- Never share a seed phrase or private key with anyone or commit `.env` to Git.
+## Important limitations
+- The sale contract has no refund mechanism. USDT paid is sent directly to the treasury; the contract cannot refund buyers.
+- Treasury private-key loss or compromise can cause irreversible loss of control.
+- A 1 USDT sale rate does not guarantee a 1 USD market value. Secondary-market liquidity and demand are separate.
+- Check applicable legal, tax, consumer-protection, and token-offering rules before offering tokens publicly.
+- Never share a seed phrase or private key, and never commit `.env` to Git.
