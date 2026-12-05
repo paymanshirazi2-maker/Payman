@@ -111,3 +111,48 @@ python continuous_worker.py --once
 On Android, use Termux, keep the device charging, and run `termux-wake-lock` before starting the worker. Android may still stop background processes; continuous uptime requires keeping the process alive and disabling battery optimization for Termux. This is local processing, not a cloud service.
 
 Important: the worker does not invent passwords or brute-force random private keys. It only checks owner-provided password candidates against an owner-provided encrypted backup. Without those inputs it reports that it is waiting; it cannot recover a private key from a public address alone.
+
+
+## Unified local recovery console
+
+`recovery_console.py` provides one entry point for workspace setup, diagnostics, backup discovery and the local recovery supervisor. It does not send wallet files, password candidates or private keys to Google, GitHub, or any remote server.
+
+Install dependencies:
+
+```bash
+python -m pip install pycryptodome "eth-hash[pycryptodome]" eth-keys
+```
+
+Create a private workspace:
+
+```bash
+python recovery_console.py setup
+```
+
+Run syntax, dependency and offline unit-test checks:
+
+```bash
+python recovery_console.py doctor
+```
+
+Search folders and ZIP/TAR backups for wallet artifacts (metadata-only report):
+
+```bash
+python recovery_console.py hunt /path/to/your/backup-folder
+```
+
+Run one local recovery pass:
+
+```bash
+python recovery_console.py once
+```
+
+Run the local supervisor continuously:
+
+```bash
+python recovery_console.py watch --interval 60
+```
+
+The console creates private folders (0700 where supported) and a candidate file (0600 where supported). Add only passwords genuinely remembered by the wallet owner. The scanner report contains paths, public address fields, sizes and file hashes only; inspect the report locally because paths may reveal personal folder names.
+
+The cloud data centers cannot derive a private key from a public address. Cloud execution is intentionally not used for secret-bearing recovery. Use the cloud only for public-chain checks or public code/test automation; keep wallet backups, password candidates and recovered keys on the owner's device.
