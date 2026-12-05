@@ -194,3 +194,19 @@ python official_contact_change_monitor.py
 ```
 
 The first run establishes a baseline; later runs report only newly observed role addresses. Keep config, state and reports local and private. See `OFFICIAL_CONTACT_MONITOR.md` for scope and limitations.
+
+
+## Ethereum public transaction-history research
+
+`address_history_research.py` builds an evidence-oriented history report for an address using the documented Etherscan API V2 endpoints for normal transactions, internal transactions, ERC-20 transfers and NFT transfers. It paginates results, sorts records, records block/time coverage, lists observed counterparty and contract addresses, and exports JSON, CSV and Markdown. It does not label counterparties as owners or infer control.
+
+Install: Python 3.10+ (standard library only). Set an Etherscan API key locally; never place it in this repository:
+
+```bash
+export ETHERSCAN_API_KEY="your-key"
+python address_history_research.py --address 0x2B6eD29A95753C3Ad948348e3e7b1A251080Ffb9
+```
+
+Optional: `--out report.json --csv report.csv --markdown report.md --offset 10000 --max-pages 100`. The default target is the documented case address. The API key is sent only to the configured Etherscan API endpoint. Reports contain public chain data and should be treated as research records.
+
+The explorer API has indexing, pagination and rate-limit constraints. A successful report means the configured endpoints returned their pages within the configured limit; it does not prove that every possible event is indexed. Public transaction history cannot reveal a private key, seed phrase, password, or wallet backup. This tool is read-only and makes no blockchain transactions.
