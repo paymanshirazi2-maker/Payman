@@ -63,3 +63,16 @@ The implementation is covered by the published Web3 Secret Storage v3 PBKDF2 tes
 
 
 Automated syntax checks and offline unit tests run through GitHub Actions on changes to this directory.
+
+
+## Local wallet-backup inventory
+
+Run `python wallet_inventory.py /path/to/your/local/wallet-backups` to recursively identify JSON wallet backups and report their format, file size and SHA-256 fingerprint. The scanner does not upload files or print wallet contents. It skips symbolic links and files larger than 20 MiB.
+
+## Suggested local workflow
+
+1. Preserve original backups; work from copies.
+2. Run `wallet_inventory.py` against the folder containing your own backups.
+3. For a legacy presale file, use `presale_wallet_inspect.py`, then `presale_wallet_recover.py`.
+4. For a standard UTC/Web3 v3 JSON file, use `keystore_v3_recover.py`.
+5. Keep all backup files, password candidates and recovered keys off GitHub and off third-party services.
