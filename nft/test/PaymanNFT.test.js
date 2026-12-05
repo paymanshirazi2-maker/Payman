@@ -10,17 +10,18 @@ describe("PaymanNFT", function () {
     return { nft, owner, buyer, other };
   }
 
-  it("mints at exactly 0.05 ETH and exposes token metadata URI", async function () {
+  it("mints at exactly 0.05 ETH and returns the matching JSON metadata URI", async function () {
     const { nft, buyer } = await deploy();
     await nft.connect(buyer).mint({ value: ethers.parseEther("0.05") });
     expect(await nft.ownerOf(1)).to.equal(buyer.address);
-    expect(await nft.tokenURI(1)).to.equal("ipfs://metadata/1");
+    expect(await nft.tokenURI(1)).to.equal("ipfs://metadata/1.json");
     expect(await nft.nextTokenId()).to.equal(2);
   });
 
   it("rejects incorrect payment", async function () {
     const { nft, buyer } = await deploy();
-    await expect(nft.connect(buyer).mint({ value: 1 })).to.be.revertedWithCustomError(nft, "IncorrectPayment");
+    await expect(nft.connect(buyer).mint({ value: 1 }))
+      .to.be.revertedWithCustomError(nft, "IncorrectPayment");
   });
 
   it("caps supply at 100", async function () {
@@ -32,12 +33,24 @@ describe("PaymanNFT", function () {
       .to.be.revertedWithCustomError(nft, "SoldOut");
   });
 
-  it("restricts withdrawal to owner", async function () {
+  it("restricts withdrawal to owner and transfers proceeds to the chosen recipient", async function () {
     const { nft, buyer, other } = await deploy();
     await nft.connect(buyer).mint({ value: ethers.parseEther("0.05") });
     await expect(nft.connect(other).withdraw(other.address)).to.be.reverted;
     const before = await ethers.provider.getBalance(other.address);
     await nft.withdraw(other.address);
     expect(await ethers.provider.getBalance(other.address)).to.equal(before + ethers.parseEther("0.05"));
+  });
+
+  it("rejects a zero withdrawal recipient", async function () {
+    const { nft, buyer } = await deploy();
+    await nft.connect(buyer).mint({ value: ethers.parseEther("0.05") });
+    await expect(nft.withdraw(ethers.ZeroAddress))
+      .to.be.revertedWithCustomError(nft, "InvalidRecipient");
+  });
+
+  it("rejects metadata queries for tokens that have not been minted", async function () {
+    const { nft } = await deploy();
+    await expect(nft.tokenURI(1)).to.be.reverted;
   });
 });
