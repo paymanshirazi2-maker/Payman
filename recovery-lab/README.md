@@ -156,3 +156,16 @@ python recovery_console.py watch --interval 60
 The console creates private folders (0700 where supported) and a candidate file (0600 where supported). Add only passwords genuinely remembered by the wallet owner. The scanner report contains paths, public address fields, sizes and file hashes only; inspect the report locally because paths may reveal personal folder names.
 
 The cloud data centers cannot derive a private key from a public address. Cloud execution is intentionally not used for secret-bearing recovery. Use the cloud only for public-chain checks or public code/test automation; keep wallet backups, password candidates and recovered keys on the owner's device.
+
+
+## Wallet Forensics Intelligence (new evidence-correlation engine)
+
+`wallet_forensics_intelligence.py` is a separate forensic analysis engine. It scans only paths explicitly supplied by the owner, traverses nested ZIP/TAR backups within strict byte/member/depth limits, identifies legacy presale and Web3 v3 keystores, checks structural consistency, groups files by public address, detects byte-identical copies by SHA-256, ranks artifacts for manual triage, and creates JSON plus a self-contained HTML report.
+
+Run locally:
+
+```bash
+python wallet_forensics_intelligence.py /path/to/backup-folder --out forensic-report.json --html forensic-report.html
+```
+
+The priority number is a structural triage score, not a recovery probability. The report never includes encrypted seed blobs, ciphertext, MAC values, candidate passwords, plaintext seeds, or private keys. It does include local file paths, public addresses, timestamps and hashes; keep the report private. This engine does not claim to recover a key or prove wallet ownership.
