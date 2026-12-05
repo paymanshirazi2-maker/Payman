@@ -109,6 +109,15 @@ def hunt(args: argparse.Namespace) -> int:
                     [*(str(p.expanduser()) for p in args.paths), "--out", str(report)])
 
 
+def history(args: argparse.Namespace) -> int:
+    argv = ["--address", args.address, "--out", str(args.json_out),
+            "--csv", str(args.csv_out), "--markdown", str(args.markdown_out),
+            "--offset", str(args.offset), "--max-pages", str(args.max_pages)]
+    if args.api_url:
+        argv.extend(["--api-url", args.api_url])
+    return run_tool("address_history_research.py", argv)
+
+
 def worker(args: argparse.Namespace, once: bool) -> int:
     wallet_dir = args.wallet_dir.expanduser()
     candidates = args.candidates.expanduser()
@@ -151,6 +160,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("paths", nargs="+", type=Path)
     p.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     p.set_defaults(func=hunt)
+
+    p = sub.add_parser("history", help="Fetch public address history into JSON, CSV and Markdown")
+    p.add_argument("--address", default="0x2B6eD29A95753C3Ad948348e3e7b1A251080Ffb9")
+    p.add_argument("--api-url", default=None)
+    p.add_argument("--json-out", type=Path, default=Path("address-history.json"))
+    p.add_argument("--csv-out", type=Path, default=Path("address-history.csv"))
+    p.add_argument("--markdown-out", type=Path, default=Path("address-history.md"))
+    p.add_argument("--offset", type=int, default=10000)
+    p.add_argument("--max-pages", type=int, default=100)
+    p.set_defaults(func=history)
 
     for name, is_once in (("once", True), ("watch", False)):
         p = sub.add_parser(name, help="Run one recovery pass" if is_once else "Run the local supervisor continuously")
