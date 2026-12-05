@@ -1,0 +1,33 @@
+name: NFT contract checks
+
+on:
+  pull_request:
+    paths:
+      - "nft/**"
+      - ".github/workflows/nft-ci.yml"
+  push:
+    branches:
+      - nft-launch-prep
+    paths:
+      - "nft/**"
+      - ".github/workflows/nft-ci.yml"
+
+jobs:
+  hardhat:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nft
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Compile contracts
+        run: npm run compile
+      - name: Run contract tests
+        run: npm test
