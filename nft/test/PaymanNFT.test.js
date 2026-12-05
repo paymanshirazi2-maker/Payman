@@ -36,6 +36,8 @@ describe("PaymanNFT", function () {
     const { nft, buyer, other } = await deploy();
     await nft.connect(buyer).mint({ value: ethers.parseEther("0.05") });
     await expect(nft.connect(other).withdraw(other.address)).to.be.reverted;
-    await expect(nft.withdraw(ethers.ZeroAddress)).to.be.reverted;
+    const before = await ethers.provider.getBalance(other.address);
+    await nft.withdraw(other.address);
+    expect(await ethers.provider.getBalance(other.address)).to.equal(before + ethers.parseEther("0.05"));
   });
 });
