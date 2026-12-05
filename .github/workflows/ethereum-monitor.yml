@@ -1,0 +1,22 @@
+name: Ethereum Address Monitor
+
+on:
+  push:
+    paths:
+      - "ethereum-monitor/**"
+      - ".github/workflows/ethereum-monitor.yml"
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only Ethereum Mainnet address check
+        run: python ethereum-monitor/monitor.py
