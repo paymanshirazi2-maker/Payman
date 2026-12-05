@@ -13,9 +13,7 @@ import hashlib
 import html
 import io
 import json
-import os
 import stat
-import sys
 import tarfile
 import zipfile
 from datetime import datetime, timezone
@@ -189,7 +187,7 @@ class Acquisition:
                     self.files_seen += 1
                     # Re-read only bounded files for format recognition/archive traversal.
                     data = path.read_bytes()
-                    if len(data) != size:
+                    if len(data) != size or sha256_bytes(data) != digest:
                         self.errors.append({"source": str(path), "error": "file_changed_during_read"})
                         continue
                     modified = datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat()
