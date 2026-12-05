@@ -34,6 +34,17 @@ class EvidenceLedgerTests(unittest.TestCase):
         self.assertEqual(result["wallet_format"], "ethereum-keystore-v3")
         self.assertNotIn("ciphertext", result)
 
+    def test_scan_records_only_stable_file_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "input"
+            root.mkdir()
+            item = root / "stable.txt"
+            item.write_text("before", encoding="utf-8")
+            acq = mod.Acquisition()
+            acq.scan([root])
+            record = acq.records[0]
+            self.assertEqual(record["sha256"], mod.sha256_bytes(b"before"))
+
     def test_scan_creates_reports_and_hashes_duplicate_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "input"
