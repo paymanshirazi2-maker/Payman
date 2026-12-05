@@ -60,6 +60,14 @@ class RecoveryConsoleTests(unittest.TestCase):
         self.assertEqual(args.command, "once")
         self.assertEqual(args.interval, 60)
 
+    def test_parser_exposes_evidence_commands(self):
+        parser = recovery_console.build_parser()
+        args = parser.parse_args(["evidence", "backup-folder"])
+        self.assertEqual(args.command, "evidence")
+        self.assertEqual(str(args.paths[0]), "backup-folder")
+        verify = parser.parse_args(["verify-evidence", "evidence-output/evidence-ledger.json"])
+        self.assertEqual(verify.command, "verify-evidence")
+
     def test_parser_exposes_public_history_command(self):
         parser = recovery_console.build_parser()
         args = parser.parse_args(["history", "--max-pages", "5"])
