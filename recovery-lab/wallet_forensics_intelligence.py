@@ -194,7 +194,7 @@ class ForensicScan:
         if hit:
             hit["modified_utc"] = modified
             self.artifacts.append(hit)
-        if depth >= MAX_DEPTH or len(data) > MAX_MEMBER:
+        if depth >= MAX_DEPTH or len(data) > MAX_TOTAL_BYTES:
             return
         # Nested archives are identified by their signatures, not filename alone.
         for member_name, payload in iter_archive(data, source):
