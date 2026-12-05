@@ -1,0 +1,13 @@
+# Never commit wallet backups, password candidates, reports, checkpoints or recovered keys.
+wallet-backups/
+recovered/
+password-candidates.txt
+recovery-state.json
+wallet-artifact-report.json
+*.recovered-key.txt
+recovered-key.txt
+*.wallet
+*.keystore
+UTC--*
+__pycache__/
+*.py[cod]
