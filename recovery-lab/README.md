@@ -169,3 +169,28 @@ python wallet_forensics_intelligence.py /path/to/backup-folder --out forensic-re
 ```
 
 The priority number is a structural triage score, not a recovery probability. The report never includes encrypted seed blobs, ciphertext, MAC values, candidate passwords, plaintext seeds, or private keys. It does include local file paths, public addresses, timestamps and hashes; keep the report private. This engine does not claim to recover a key or prove wallet ownership.
+
+
+## Official contact change monitor
+
+`official_contact_change_monitor.py` watches only explicitly configured official HTTPS pages on approved organization domains. It detects newly published generic role inboxes, records the source URL and SHA-256 page hash, and excludes personal mailbox providers and person-like addresses. It never contacts anyone or sends email.
+
+Create a local `contact-monitor-config.json`:
+
+```json
+{
+  "approved_domains": ["example.org"],
+  "sources": [
+    "https://www.example.org/contact",
+    "https://www.example.org/imprint"
+  ]
+}
+```
+
+Run:
+
+```bash
+python official_contact_change_monitor.py
+```
+
+The first run establishes a baseline; later runs report only newly observed role addresses. Keep config, state and reports local and private. See `OFFICIAL_CONTACT_MONITOR.md` for scope and limitations.
