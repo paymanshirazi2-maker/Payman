@@ -210,3 +210,15 @@ python address_history_research.py --address 0x2B6eD29A95753C3Ad948348e3e7b1A251
 Optional: `--out report.json --csv report.csv --markdown report.md --offset 10000 --max-pages 100`. The default target is the documented case address. The API key is sent only to the configured Etherscan API endpoint. Reports contain public chain data and should be treated as research records.
 
 The explorer API has indexing, pagination and rate-limit constraints. A successful report means the configured endpoints returned their pages within the configured limit; it does not prove that every possible event is indexed. Public transaction history cannot reveal a private key, seed phrase, password, or wallet backup. This tool is read-only and makes no blockchain transactions.
+
+
+### Unified console history command
+
+The public-chain history collector is also available through the local console:
+
+```bash
+export ETHERSCAN_API_KEY="your-key"
+python recovery_console.py history
+```
+
+It writes `address-history.json`, `address-history.csv` and `address-history.md` in the current directory. Override the address and output names with `--address`, `--json-out`, `--csv-out` and `--markdown-out`. The API key remains in the local environment and is not written to reports.
