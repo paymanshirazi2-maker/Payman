@@ -15,7 +15,7 @@ small{color:#687588}.muted{color:#687588}
 </style><main><h1>Payman Admin Dashboard</h1>
 <section><p>Enter your admin key. It is not stored by this page.</p>
 <input id="secret" type="password" autocomplete="off" placeholder="Admin key">
-<button id="connect">Connect securely</button><p id="status" class="muted"></p></section>
+<button id="connect">Connect securely</button><p id="status" class="muted" role="status" aria-live="polite">آماده اتصال</p></section>
 <nav><button data-tab="orders">Orders</button><button data-tab="leads">AI Agent Requests</button></nav>
 <section><h2 id="heading">Orders</h2><div id="list"></div></section>
 <script>
@@ -23,14 +23,24 @@ let adminKey="",active="orders";
 const statusEl=document.getElementById("status"),list=document.getElementById("list");
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
 async function load(tab=active){
- active=tab;document.getElementById("heading").textContent=tab==="orders"?"Orders":"AI Agent Requests";
- list.replaceChildren(el("p","Loading data...","muted"));
+ active=tab;
+ document.getElementById("heading").textContent=tab==="orders"?"Orders":"AI Agent Requests";
+ list.replaceChildren(el("p","در حال دریافت اطلاعات...","muted"));
+ statusEl.textContent="در حال بررسی اتصال...";
  try{
   const path=tab==="orders"?"/admin/api/orders":"/admin/api/agent-requests";
-  const r=await fetch(path,{headers:{"X-Admin-Key":adminKey}});
-  const data=await r.json();if(!r.ok)throw Error(data.error||"Access denied");
+  const r=await fetch(path,{headers:{"X-Admin-Key":adminKey},cache:"no-store"});
+  const raw=await r.text();
+  let data;
+  try{data=JSON.parse(raw)}catch(_){throw Error("پاسخ سرور قابل‌خواندن نیست (HTTP "+r.status+").")}
+  if(!r.ok)throw Error((data.error||"خطای سرور")+" (HTTP "+r.status+").");
+  if(!Array.isArray(data))throw Error("ساختار پاسخ سرور نامعتبر است.");
   list.replaceChildren();
-  if(!data.length){list.append(el("p","No records found."));return}
+  if(!data.length){
+   list.append(el("p","No records found."));
+   statusEl.textContent="با موفقیت متصل شد؛ هنوز رکوردی ثبت نشده است.";
+   return;
+  }
   data.forEach(x=>{
    const card=el("article",undefined,"item");
    if(tab==="orders"){
@@ -48,12 +58,15 @@ async function load(tab=active){
    }
    card.append(el("small","Created: "+x.created_at));list.append(card);
   });
-  statusEl.textContent="Connected; "+data.length+" records loaded.";
- }catch(e){list.replaceChildren(el("p",e.message));statusEl.textContent="Failed to load data."}
+  statusEl.textContent="با موفقیت انجام شد؛ "+data.length+" رکورد دریافت شد.";
+ }catch(e){
+  list.replaceChildren(el("p",e.message));
+  statusEl.textContent="با شکست مواجه شد: "+e.message;
+ }
 }
 document.getElementById("connect").onclick=async()=>{
  adminKey=document.getElementById("secret").value.trim();
- if(!adminKey){statusEl.textContent="Please enter your admin key.";return}
+ if(!adminKey){statusEl.textContent="ابتدا کلید مدیریت را وارد کنید.";return}
  await load("orders");
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(adminKey)load(b.dataset.tab)});
